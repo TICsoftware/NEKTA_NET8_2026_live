@@ -62,3 +62,54 @@
   }
   .bc-clients-patch p { margin: 0 0 2px; }
 }
+
+/* Circular plate pages share this position. Business & Corporates and Healthcare both use it. */
+.bc-plate-wrap .bc-clients-patch {
+  right: -14%;
+  bottom: 1%;
+  left: auto;
+  top: auto;
+  transform: none;
+}
+
+@media all and (max-width: 1440px) {
+  .bc-plate-wrap .bc-clients-patch {
+    right: -14%;
+    bottom: -4%;
+  }
+}
+
+@media (max-width: 991px) {
+  .bc-plate-wrap .bc-clients-patch {
+    right: 6%;
+    bottom: 6%;
+  }
+}
+
+@media (max-width: 767px) {
+  .bc-plate-wrap .bc-clients-patch {
+    right: 2%;
+    bottom: -8%;
+    width: max-content;
+    min-width: 0;
+    max-width: 58%;
+    border-radius: 16px;
+    padding: 10px 14px;
+    background: #fffdf8;
+  }
+  .bc-plate-wrap .bc-clients-patch .counter { font-size: 20px !important; }
+  .bc-plate-wrap .bc-clients-patch p {
+    font-size: 14px !important;
+    line-height: 1.15;
+    margin: 0 0 2px;
+    max-width: 9em;
+  }
+}
+
+@media screen and (min-width: 1025px) and (-webkit-min-device-pixel-ratio: 1.25),
+screen and (min-width: 1025px) and (min-resolution: 120dpi) {
+  .bc-plate-wrap .bc-clients-patch {
+    right: -19%;
+    bottom: 1%;
+  }
+}

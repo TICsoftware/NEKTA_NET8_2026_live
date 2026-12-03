@@ -94,7 +94,26 @@ right: -9vw;
     .story-gallery-right .story-leaf {left: 10vw !important;bottom: -6vw !important;}
     .edge-card-text { font-size: 1rem !important;max-width: 100%;}
 
+        .bc-plate-wrap .bc-clients-patch {
+        right: -15% !important;
+        bottom: 1%;
+    }
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
  @media (min-width: 1200px) and (max-width: 1366px) {
@@ -106,56 +125,11 @@ right: -9vw;
  /* 150% */
   @media screen and (min-width: 1025px) and (-webkit-min-device-pixel-ratio:1.5),screen and (min-width:1025px) and (min-resolution:144dpi) {
     .edge-card-text { font-size: 1rem !important;max-width: 100%;}
- }
 
-/* Plate stat sits on the plate, same offsets as Business & Corporates. */
-.bc-experience-section .bc-plate-wrap .bc-clients-patch {
-    right: -20%;
-    bottom: 1%;
-    left: auto;
-    top: auto;
-    transform: none;
-}
-
-@media all and (max-width: 1440px) {
-    .bc-experience-section .bc-plate-wrap .bc-clients-patch {
-        right: -14%;
-        bottom: -4%;
-    }
-}
-
-@media (max-width: 991px) {
-    .bc-experience-section .bc-plate-wrap .bc-clients-patch {
-        right: 6%;
-        bottom: 6%;
-    }
-}
-
-@media (max-width: 767px) {
-    .bc-experience-section .bc-plate-wrap .bc-clients-patch {
-        right: 2%;
-        bottom: -8%;
-        min-width: 0;
-        max-width: 58%;
-        border-radius: 16px;
-        padding: 10px 14px;
-    }
-    .bc-experience-section .bc-plate-wrap .bc-clients-patch .counter {
-        font-size: 20px !important;
-    }
-    .bc-experience-section .bc-plate-wrap .bc-clients-patch p {
-        font-size: 14px !important;
-        line-height: 1.15;
-        margin: 0 0 2px;
-    }
-}
-
-@media screen and (min-width: 1025px) and (-webkit-min-device-pixel-ratio: 1.25),
-screen and (min-width: 1025px) and (min-resolution: 120dpi) {
-    .bc-experience-section .bc-plate-wrap .bc-clients-patch {
-        right: -20%;
+        .bc-plate-wrap .bc-clients-patch {
+        right: -19% !important;
         bottom: 1%;
     }
-}
+ }
 
 
