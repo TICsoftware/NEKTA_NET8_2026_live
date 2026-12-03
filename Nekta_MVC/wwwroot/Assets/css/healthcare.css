@@ -108,4 +108,42 @@ right: -9vw;
     .edge-card-text { font-size: 1rem !important;max-width: 100%;}
  }
 
+/* Plate stat sits on the plate, same offsets as Business & Corporates. */
+.bc-experience-section .bc-plate-wrap .bc-clients-patch {
+    right: -20%;
+    bottom: 1%;
+    left: auto;
+    top: auto;
+    transform: none;
+}
+
+@media all and (max-width: 1440px) {
+    .bc-experience-section .bc-plate-wrap .bc-clients-patch {
+        right: -14%;
+        bottom: -4%;
+    }
+}
+
+@media (max-width: 991px) {
+    .bc-experience-section .bc-plate-wrap .bc-clients-patch {
+        right: 6%;
+        bottom: 6%;
+    }
+}
+
+@media (max-width: 767px) {
+    .bc-experience-section .bc-plate-wrap .bc-clients-patch {
+        right: 2%;
+        bottom: -8%;
+    }
+}
+
+@media screen and (min-width: 1025px) and (-webkit-min-device-pixel-ratio: 1.25),
+screen and (min-width: 1025px) and (min-resolution: 120dpi) {
+    .bc-experience-section .bc-plate-wrap .bc-clients-patch {
+        right: -20%;
+        bottom: 1%;
+    }
+}
+
 

@@ -66,7 +66,11 @@ window.addEventListener('load', () => {
 document.addEventListener("DOMContentLoaded", function () {
 // ==================== BUSINESS & CORPORATES PAGE ====================
 // Plate roation animation
-gsap.to(".bc-plate-img", {
+const plateImg = document.querySelector(".bc-plate-img");
+const plateWrap = document.querySelector(".bc-plate-wrap");
+
+if (plateImg) {
+gsap.to(plateImg, {
     rotation: -120,
     scale: 1.05,
     y: -20,
@@ -78,8 +82,10 @@ gsap.to(".bc-plate-img", {
         scrub: 2
     }
 });
+}
 
-gsap.to(".bc-plate-wrap", {
+if (plateWrap) {
+gsap.to(plateWrap, {
     ease: "none",
     keyframes: {
         "0%":   { "--rot": "-120deg",    "--scale": 1,    "--y": "0px" },
@@ -93,6 +99,7 @@ gsap.to(".bc-plate-wrap", {
         scrub: 2
     }
 });
+}
 
 
 // half circle bg animation
@@ -101,6 +108,7 @@ document.querySelectorAll('.bc-experience-section').forEach((wrapper) => {
     const deco = wrapper.querySelector('.bc-deco');
     const plateMini = wrapper.querySelector('.bc-plate-mini');
 
+    if (deco) {
     gsap.to(deco, {
         y: -12,
         rotate: '+=5',
@@ -109,7 +117,9 @@ document.querySelectorAll('.bc-experience-section').forEach((wrapper) => {
         repeat: -1,
         yoyo: true
     });
+    }
 
+    if (plateMini) {
     gsap.to(plateMini, {
         y: -10,
         rotate: '-=6',
@@ -119,6 +129,7 @@ document.querySelectorAll('.bc-experience-section').forEach((wrapper) => {
         yoyo: true,
         delay: 0.25
     });
+    }
 });
 
 
@@ -221,55 +232,10 @@ document.querySelectorAll('.outer-polaroids-icons').forEach((wrapper) => {
     const right = wrapper.querySelector('.bc-polaroid--right');
     const chili = wrapper.querySelector('.bc-dining-deco--chili');
     const basil = wrapper.querySelector('.bc-dining-deco--basil');
+    if (!left && !right && !chili && !basil) return;
 
-    // starting positions
-    gsap.set(left, { xPercent: -30, opacity: 0, rotate: -6 });
-    gsap.set(right, { xPercent: 30, opacity: 0, rotate: 6 });
-    gsap.set(chili, { y: -20, opacity: 0, rotate: -15 });
-    gsap.set(basil, { y: -20, opacity: 0, rotate: 15 });
-
-    // idle float loops — created paused, played once merge finishes
-    const floatLeft = gsap.to(left, {
-        y: -10,
-        duration: 2.2,
-        ease: 'sine.inOut',
-        repeat: -1,
-        yoyo: true,
-        paused: true
-    });
-
-    const floatRight = gsap.to(right, {
-        y: -14,
-        duration: 2.6,
-        ease: 'sine.inOut',
-        repeat: -1,
-        yoyo: true,
-        paused: true,
-        delay: 0.3
-    });
-
-    const floatChili = gsap.to(chili, {
-        y: -8,
-        rotate: '+=6',
-        duration: 3,
-        ease: 'sine.inOut',
-        repeat: -1,
-        yoyo: true,
-        paused: true
-    });
-
-    const floatBasil = gsap.to(basil, {
-        y: -8,
-        rotate: '-=6',
-        duration: 3.4,
-        ease: 'sine.inOut',
-        repeat: -1,
-        yoyo: true,
-        paused: true,
-        delay: 0.2
-    });
-
-    gsap.timeline({
+    const floats = [];
+    const tl = gsap.timeline({
         scrollTrigger: {
             trigger: wrapper,
             start: 'top 80%',
@@ -277,22 +243,68 @@ document.querySelectorAll('.outer-polaroids-icons').forEach((wrapper) => {
             toggleActions: 'play none none reverse',
         },
         onComplete: () => {
-            floatLeft.play();
-            floatRight.play();
-            floatChili.play();
-            floatBasil.play();
+            floats.forEach((tween) => tween.play());
         },
         onReverseComplete: () => {
-            floatLeft.pause(0);
-            floatRight.pause(0);
-            floatChili.pause(0);
-            floatBasil.pause(0);
+            floats.forEach((tween) => tween.pause(0));
         }
-    })
-    .to(left, { xPercent: 0, opacity: 1, rotate: -3, duration: 1, ease: 'power3.out' })
-    .to(right, { xPercent: 0, opacity: 1, rotate: 3, duration: 1, ease: 'power3.out' }, '<0.15')
-    .to(chili, { y: 0, opacity: 1, rotate: 0, duration: 0.8, ease: 'power2.out' }, '<0.1')
-    .to(basil, { y: 0, opacity: 1, rotate: 0, duration: 0.8, ease: 'power2.out' }, '<0.1');
+    });
+
+    if (left) {
+        gsap.set(left, { xPercent: -30, opacity: 0, rotate: -6 });
+        floats.push(gsap.to(left, {
+            y: -10,
+            duration: 2.2,
+            ease: 'sine.inOut',
+            repeat: -1,
+            yoyo: true,
+            paused: true
+        }));
+        tl.to(left, { xPercent: 0, opacity: 1, rotate: -3, duration: 1, ease: 'power3.out' });
+    }
+
+    if (right) {
+        gsap.set(right, { xPercent: 30, opacity: 0, rotate: 6 });
+        floats.push(gsap.to(right, {
+            y: -14,
+            duration: 2.6,
+            ease: 'sine.inOut',
+            repeat: -1,
+            yoyo: true,
+            paused: true,
+            delay: 0.3
+        }));
+        tl.to(right, { xPercent: 0, opacity: 1, rotate: 3, duration: 1, ease: 'power3.out' }, left ? '<0.15' : 0);
+    }
+
+    if (chili) {
+        gsap.set(chili, { y: -20, opacity: 0, rotate: -15 });
+        floats.push(gsap.to(chili, {
+            y: -8,
+            rotate: '+=6',
+            duration: 3,
+            ease: 'sine.inOut',
+            repeat: -1,
+            yoyo: true,
+            paused: true
+        }));
+        tl.to(chili, { y: 0, opacity: 1, rotate: 0, duration: 0.8, ease: 'power2.out' }, '<0.1');
+    }
+
+    if (basil) {
+        gsap.set(basil, { y: -20, opacity: 0, rotate: 15 });
+        floats.push(gsap.to(basil, {
+            y: -8,
+            rotate: '-=6',
+            duration: 3.4,
+            ease: 'sine.inOut',
+            repeat: -1,
+            yoyo: true,
+            paused: true,
+            delay: 0.2
+        }));
+        tl.to(basil, { y: 0, opacity: 1, rotate: 0, duration: 0.8, ease: 'power2.out' }, '<0.1');
+    }
 });
 
 

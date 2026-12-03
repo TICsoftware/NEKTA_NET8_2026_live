@@ -76,8 +76,7 @@
                                         @Html.Raw(item.Content)
                                     </div>
 
-                                    <div class="acc-media" @Html.Raw(isSlider ? "data-per-view=\"2\"" : "")
-                                        style="--per-view: @(isSlider ? 2 : 1);">
+                                    <div class="acc-media" data-per-view="@(isSlider ? 2 : 1)">
 
 
                                         <div class="acc-slider" data-slider>

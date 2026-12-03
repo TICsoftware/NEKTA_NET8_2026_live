@@ -18,8 +18,9 @@
     right: -20%;
     bottom: 1%;
     z-index: 5;
-    width: clamp(219px, 28%, 277px);
-    aspect-ratio: 4 / 2.5;
+    width: max-content;
+    max-width: 92%;
+    min-width: 200px;
     border-radius:20px;
     background: #fffdf89e;
     box-shadow: 0 14px 28px rgba(67, 60, 40, 0.16);
@@ -28,7 +29,7 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 0px 20px;
+    padding: 18px 22px;
   pointer-events: none;
 }
 .bc-clients-patch .counter{
@@ -45,9 +46,9 @@
 .bc-clients-patch .counter-suffix{display: inline-block; margin-left: 0.2ch; font: inherit; line-height: 1; color: var(--color-green);}
 .bc-clients-patch p{
   margin: 0 0 0.15rem;
-  max-width: 7.5em;
+  max-width: 11em;
   font-size:26px!important;
-  line-height: 1.15;
+  line-height: 1.21;
   color: var(--color-text-heading);
   font-family: var(--font-heading);
   font-weight: 500;
@@ -169,25 +170,26 @@ box-shadow: 0 24px 45px rgba(67, 60, 40, 0.22); display: none; z-index: 5;}
 
  /* Small screen laptop */
  @media all and (max-width: 1440px) {
-.bc-plate-wrap::before {width: 480px;height: 480px;}
-.bc-clients-patch { right: -14%; bottom: -4%; width: clamp(200px, 40%, 250px); }
+.bc-plate-wrap::before {width: 38vw; height: 38vw;}
+.bc-clients-patch { right: -14%; bottom: -4%; }
 }
 
 @media (max-width:991px){
     .bc-plate-wrap::before{ width: 100%; height: 100%; right: 2%;top: 50%;}
     .bc-plate-img{width:320px;}
     .bc-plate-mini{position: absolute; right: -4%; top: 7%;width: 5rem;}
-    .bc-clients-patch{ right: 6%; bottom: 6%; width: 210px; padding: 16px;}
+    .bc-clients-patch{ right: 6%; bottom: 6%; width: max-content; padding: 16px;}
 }
 
 @media (max-width: 767px) {
     .bc-clients-patch {
         right: 2%;
         bottom: -8%;
-        width: min(42vw, 114px);
-        aspect-ratio: 4/2.5;
-        border-radius: 20PX;
-        padding: 10px;
+        width: max-content;
+        min-width: 160px;
+        max-width: 92%;
+        border-radius: 20px;
+        padding: 12px 14px;
         background: #fffdf8;
     }
     .bc-clients-patch .counter { font-size: 1.65rem; }
@@ -217,14 +219,14 @@ box-shadow: 0 24px 45px rgba(67, 60, 40, 0.22); display: none; z-index: 5;}
     right: -20%;
     bottom: 1%;
     z-index: 5;
-    width: clamp(220px, 28%, 277px);}
+    width: max-content;
+    padding: 18px 22px;}
     
 
 }
 
  /* Small screen laptop */
  @media (min-width: 1200px) and (max-width: 1480px) {
-.bc-plate-wrap::before {width: 450px;height: 450px;}
 .text-width { max-width: 50vw;} .bc-polaroid--left { width: clamp(180px, 10vw, 449px);}
 .bc-polaroid--right { width: clamp(180px, 10vw, 449px);}
 .bc-dining-intro {max-width: 60%;}

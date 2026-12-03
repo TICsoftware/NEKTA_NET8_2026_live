@@ -17,37 +17,53 @@
     const originalCount = originalSlides.length;
     if (!originalCount) return;
 
-    // Remove minSlidesForLoop and force loop to work by cloning enough slides
-    // for centeredSlides at the desktop slidesPerView.
-    const requiredTotalSlides = Math.max(
-        originalCount * 2,
-        Math.ceil(DESKTOP_SLIDES_PER_VIEW) * 2 + 2,
+    const loopAdditionalSlides = Math.ceil(DESKTOP_SLIDES_PER_VIEW);
+    const mobileSlidesPerView = 1.15;
+    const tabletSlidesPerView = Math.min(
+        1.8,
+        Math.max(originalCount - 0.4, 1.1),
     );
-    let cloneIndex = 0;
-    while (
-        wrapper.querySelectorAll(":scope > .swiper-slide").length <
-        requiredTotalSlides
-    ) {
-        const clone = originalSlides[cloneIndex % originalCount].cloneNode(
-            true,
-        );
-        clone.setAttribute("data-testimonial-clone", "true");
-        clone.setAttribute("aria-hidden", "true");
-        wrapper.appendChild(clone);
-        cloneIndex += 1;
+
+    // Same count Swiper uses before it disables loop: rounded slidesPerView,
+    // plus 1 when centeredSlides makes that number even, plus the loop buffer.
+    function slidesRequiredForLoop(slidesPerView) {
+        let perView = Math.ceil(Number(slidesPerView));
+        if (perView % 2 === 0) perView += 1;
+        const looped =
+            Math.max(1, Math.ceil(perView / 2)) + loopAdditionalSlides;
+        return perView + looped;
     }
 
-    const totalCount = wrapper.querySelectorAll(":scope > .swiper-slide").length;
+    const requiredTotalSlides = Math.max(
+        slidesRequiredForLoop(mobileSlidesPerView),
+        slidesRequiredForLoop(tabletSlidesPerView),
+        slidesRequiredForLoop(DESKTOP_SLIDES_PER_VIEW),
+    );
+    const loopEnabled = originalCount > 1;
+
+    if (loopEnabled) {
+        let cloneIndex = 0;
+        while (
+            wrapper.querySelectorAll(":scope > .swiper-slide").length <
+            requiredTotalSlides
+        ) {
+            const clone = originalSlides[cloneIndex % originalCount].cloneNode(
+                true,
+            );
+            clone.setAttribute("data-testimonial-clone", "true");
+            clone.setAttribute("aria-hidden", "true");
+            wrapper.appendChild(clone);
+            cloneIndex += 1;
+        }
+    }
 
     const testimonialSwiper = new Swiper(root, {
         initialSlide: 0,
-        slidesPerView: 1.15,
+        slidesPerView: mobileSlidesPerView,
         spaceBetween: 24,
         centeredSlides: true,
-        // With requiredTotalSlides cloning, loop should always be safe.
-        loop: originalCount > 1,
-        loopedSlides: totalCount,
-        loopAdditionalSlides: Math.ceil(DESKTOP_SLIDES_PER_VIEW),
+        loop: loopEnabled,
+        loopAdditionalSlides,
         speed: 850,
         grabCursor: true,
         watchSlidesProgress: true,
@@ -58,7 +74,7 @@
         },
         breakpoints: {
             640: {
-                slidesPerView: Math.min(1.8, Math.max(originalCount - 0.4, 1.1)),
+                slidesPerView: tabletSlidesPerView,
                 spaceBetween: 28,
                 centeredSlides: true,
             },

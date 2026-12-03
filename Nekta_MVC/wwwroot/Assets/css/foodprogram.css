@@ -71,6 +71,7 @@
     aspect-ratio:1/1;
     touch-action:manipulation;
     will-change:transform, opacity;
+    cursor: pointer;
   }
   /* GSAP sets/animates opacity + transform inline; this is just a no-JS fallback */
   .no-js .plate{ opacity:1; }
@@ -499,10 +500,16 @@ border-radius: 50% 50% 20px 20px;
 
     --per-view: 1;
   }
+  .acc-media[data-per-view="2"] { --per-view: 2; }
+  .acc-media[data-per-view="1"] { --per-view: 1; }
+  .acc-media.is-nav-hidden .acc-arrow,
+  .acc-media.is-nav-hidden [data-slider-dots] { display: none; }
   .acc-slider{
     display:flex;
     width:100%;
     height:450px;
+    --slider-offset: 0%;
+    transform: translateX(var(--slider-offset));
     transition:transform .5s cubic-bezier(.2,.7,.2,1);
   }
   .acc-slide{

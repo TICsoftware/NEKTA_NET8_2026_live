@@ -92,9 +92,10 @@
         </div>
 
         <!-- decorative bottom-right leaves -->
-        <img src="~/assets/leaves-decor.png" alt="" class="av-decor-corner">
-        <!-- decorative bottom-right leaves -->
-        <img src="@item.Componentbackground" alt="@item.ComponentbackgroundAltText" class="av-decor-corner">
+        @if (!string.IsNullOrWhiteSpace(item.Componentbackground))
+        {
+            <img src="@item.Componentbackground" alt="@item.ComponentbackgroundAltText" class="av-decor-corner">
+        }
     </section>
 }
 
@@ -144,5 +145,5 @@
 
 @section Scripts {
     <script src="~/Assets/js/inner-banner-script.js"></script>
-    <script src="~/Assets/js/foodprogram.js"></script>
+    <script src="~/Assets/js/foodprogram.js" asp-append-version="true"></script>
 }

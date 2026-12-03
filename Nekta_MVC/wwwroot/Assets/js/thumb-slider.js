@@ -92,31 +92,36 @@ document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll('.merge-imgs').forEach((wrapper) => {
         const cup = wrapper.querySelector('.merge-img--cup');
         const beans = wrapper.querySelector('.merge-img--beans');
+        if (!cup && !beans) return;
 
-        gsap.set(cup, { xPercent: -30, opacity: 0 });
-        gsap.set(beans, { xPercent: 30, opacity: 0 });
+        const floats = [];
 
-        // idle float loops — created paused, played once merge finishes
-        const floatCup = gsap.to(cup, {
-            y: -12,
-            duration: 2.2,
-            ease: 'sine.inOut',
-            repeat: -1,
-            yoyo: true,
-            paused: true
-        });
+        if (cup) {
+            gsap.set(cup, { xPercent: -30, opacity: 0 });
+            floats.push(gsap.to(cup, {
+                y: -12,
+                duration: 2.2,
+                ease: 'sine.inOut',
+                repeat: -1,
+                yoyo: true,
+                paused: true
+            }));
+        }
 
-        const floatBeans = gsap.to(beans, {
-            y: -16,
-            duration: 2.6,
-            ease: 'sine.inOut',
-            repeat: -1,
-            yoyo: true,
-            paused: true,
-            delay: 0.3 // offset so they don't float in perfect sync
-        });
+        if (beans) {
+            gsap.set(beans, { xPercent: 30, opacity: 0 });
+            floats.push(gsap.to(beans, {
+                y: -16,
+                duration: 2.6,
+                ease: 'sine.inOut',
+                repeat: -1,
+                yoyo: true,
+                paused: true,
+                delay: 0.3 // offset so they don't float in perfect sync
+            }));
+        }
 
-        gsap.timeline({
+        const tl = gsap.timeline({
             scrollTrigger: {
                 trigger: wrapper,
                 start: 'top 80%',
@@ -124,16 +129,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 toggleActions: 'play none none reverse',
             },
             onComplete: () => {
-                floatCup.play();
-                floatBeans.play();
+                floats.forEach((tween) => tween.play());
             },
             onReverseComplete: () => {
-                floatCup.pause(0);
-                floatBeans.pause(0);
+                floats.forEach((tween) => tween.pause(0));
             }
-        })
-            .to(cup, { xPercent: 0, opacity: 1, duration: 1, ease: 'power3.out' })
-            .to(beans, { xPercent: 0, opacity: 1, duration: 1, ease: 'power3.out' }, '<0.15');
+        });
+
+        if (cup) {
+            tl.to(cup, { xPercent: 0, opacity: 1, duration: 1, ease: 'power3.out' });
+        }
+        if (beans) {
+            tl.to(beans, { xPercent: 0, opacity: 1, duration: 1, ease: 'power3.out' }, cup ? '<0.15' : 0);
+        }
     });
 
     // ================= GALLERY (manual only — no auto slide) =================
@@ -175,11 +183,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 if (i === index) {
                     thumb.classList.add("is-active");
-                    thumb.style.display = "none";
                     thumb.style.order = "";
                 } else {
                     thumb.classList.remove("is-active");
-                    thumb.style.display = "";
                     const position = ((i - index - 1) + total) % total;
                     thumb.style.order = position;
                 }

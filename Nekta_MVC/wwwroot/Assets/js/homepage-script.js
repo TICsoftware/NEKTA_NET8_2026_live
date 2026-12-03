@@ -453,46 +453,45 @@ animate();
 ========================== */
 gsap.registerPlugin(ScrollTrigger);
 
+const aboutSection = document.querySelector(".about-section");
 
+if (aboutSection) {
+const collageTurn = aboutSection.querySelector(".collage-turn");
+const collageTop = aboutSection.querySelector(".collage-item-top");
+const collageBottom = aboutSection.querySelector(".collage-item-bottom");
+const hiddenCollageItems = [collageTop, collageTurn].filter(Boolean);
 
 /* initial state */
-
-gsap.set([
-".collage-item-top",
-".collage-turn"
-], {
+if (hiddenCollageItems.length) {
+gsap.set(hiddenCollageItems, {
 opacity: 0
 });
-
+}
 
 /* bottom image visible */
-
-gsap.set(".collage-item-bottom",{
-opacity:1,
-scale:1
+if (collageBottom) {
+gsap.set(collageBottom, {
+opacity: 1,
+scale: 1
 });
+}
 
-
-
-
+if (collageTurn || collageTop) {
 const aboutTimeline = gsap.timeline({
 
 scrollTrigger: {
-trigger: ".about-section",
+trigger: aboutSection,
 start: "top 72%",
 toggleActions: "play none none none"
 }
 
 });
 
-
-
-
 /* DECORATIVE IMAGE */
-
+if (collageTurn) {
 aboutTimeline.fromTo(
 
-".collage-turn",
+collageTurn,
 
 {
 opacity: 0,
@@ -509,16 +508,13 @@ ease: "expo.out"
 }
 
 );
-
-
-
-
+}
 
 /* TOP IMAGE → RIGHT TO POSITION */
-
+if (collageTop) {
 aboutTimeline.fromTo(
 
-".collage-item-top",
+collageTop,
 
 {
 opacity: 0,
@@ -536,7 +532,9 @@ duration: 1.8,
 ease: "expo.out"
 },
 
-"-=.4"
+collageTurn ? "-=.4" : 0
 
 );
-
+}
+}
+}

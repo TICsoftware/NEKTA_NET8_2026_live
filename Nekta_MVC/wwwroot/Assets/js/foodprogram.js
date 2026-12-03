@@ -13,6 +13,7 @@
   const decoRight= document.querySelector('.deco-right');
 
   /* ---------- plates: staggered pop-in with a slight overshoot ---------- */
+  if (plates.length) {
   gsap.set(plates, { opacity: 0, y: 40, scale: .8, rotate: () => gsap.utils.random(-8, 8) });
 
   gsap.to(plates, {
@@ -35,7 +36,7 @@
     const img = plate.querySelector('.plate-img');
     const hoverIn = () => {
       gsap.to(plate, { scale: 1.08, y: -10, rotate: gsap.utils.random(-4, 4), duration: .35, ease: 'power2.out' });
-      gsap.to(img,   { boxShadow: '0 16px 22px rgba(140,100,50,.28)', duration: .35 });
+      if (img) gsap.to(img,   { boxShadow: '0 16px 22px rgba(140,100,50,.28)', duration: .35 });
     };
     const hoverOut = () => {
       gsap.to(plate, { scale: 1, y: 0, rotate: 0, duration: .5, ease: 'elastic.out(1, 0.5)' });
@@ -45,17 +46,20 @@
     plate.addEventListener('touchstart', hoverIn, { passive: true });
     plate.addEventListener('touchend', hoverOut, { passive: true });
   });
+  }
 
   /* ---------- decorative food images: float in + idle bob ---------- */
-  gsap.set(decoLeft,  { opacity: 0, x: -60, rotate: -16 });
-  gsap.set(decoRight, { opacity: 0, x: 60,  rotate: 16 });
+  if (decoLeft || decoRight) {
+  if (decoLeft) gsap.set(decoLeft,  { opacity: 0, x: -60, rotate: -16 });
+  if (decoRight) gsap.set(decoRight, { opacity: 0, x: 60,  rotate: 16 });
 
-  gsap.timeline({ scrollTrigger: { trigger: '.plates-section', start: 'top 70%' } })
-    .to(decoLeft,  { opacity: 1, x: 0, rotate: -6, duration: 1, ease: 'power3.out' })
-    .to(decoRight, { opacity: 1, x: 0, rotate: 8,  duration: 1, ease: 'power3.out' }, '-=.8');
+  const decoTl = gsap.timeline({ scrollTrigger: { trigger: '.plates-section', start: 'top 70%' } });
+  if (decoLeft) decoTl.to(decoLeft,  { opacity: 1, x: 0, rotate: -6, duration: 1, ease: 'power3.out' });
+  if (decoRight) decoTl.to(decoRight, { opacity: 1, x: 0, rotate: 8,  duration: 1, ease: 'power3.out' }, '-=.8');
 
-  gsap.to(decoLeft,  { y: -14, duration: 2.6, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1 });
-  gsap.to(decoRight, { y: 14,  duration: 2.8, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.2 });
+  if (decoLeft) gsap.to(decoLeft,  { y: -14, duration: 2.6, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1 });
+  if (decoRight) gsap.to(decoRight, { y: 14,  duration: 2.8, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.2 });
+  }
 
   /*background curve line: gentle parallax drift on scroll ---------- */
 
@@ -65,13 +69,15 @@
   // ----------  Read more funtionality----------  //
     const readMoreBtn = document.getElementById('avReadMoreBtn');
   const avContent   = document.getElementById('avContent');
+  if (readMoreBtn && avContent) {
   const readMoreLabel = readMoreBtn.querySelector('.av-read-more-text');
 
   readMoreBtn.addEventListener('click', () => {
     const isExpanded = avContent.classList.toggle('is-expanded');
     readMoreBtn.setAttribute('aria-expanded', isExpanded);
-    readMoreLabel.textContent = isExpanded ? 'Read Less' : 'Read More';
+    if (readMoreLabel) readMoreLabel.textContent = isExpanded ? 'Read Less' : 'Read More';
   });
+  }
    // ----------  Read more funtionality----------  //
 
 
@@ -108,7 +114,6 @@
   /* ---------------- open accordion item from a logo/plate click ---------------- */
 /* ---------------- open accordion item from a logo/plate click ---------------- */
 document.querySelectorAll('[data-acc-target]').forEach((trigger) => {
-    trigger.style.cursor = 'pointer';
     trigger.addEventListener('click', () => {
       const targetId = trigger.getAttribute('data-acc-target');
       const targetItem = document.querySelector(`[data-acc-item][data-acc-id="${targetId}"]`);
@@ -146,13 +151,11 @@ document.querySelectorAll('[data-acc-target]').forEach((trigger) => {
       const pageCount = Math.ceil(count / this.perView);
 
       // expose per-view to CSS so slide widths divide the track correctly
-      this.media.style.setProperty('--per-view', Math.min(this.perView, count) || 1);
+      this.media.setAttribute('data-per-view', String(Math.min(this.perView, count) || 1));
 
       // not enough slides to page through — show them all, no nav
       if (pageCount <= 1) {
-        if (this.prevBtn) this.prevBtn.style.display = 'none';
-        if (this.nextBtn) this.nextBtn.style.display = 'none';
-        if (this.dotsWrap) this.dotsWrap.style.display = 'none';
+        this.media.classList.add('is-nav-hidden');
         return;
       }
 
@@ -182,7 +185,9 @@ document.querySelectorAll('[data-acc-target]').forEach((trigger) => {
     }
 
     update() {
-      this.sliderEl.style.transform = `translateX(-${this.pageIndex * 100}%)`;
+      if (this.sliderEl) {
+        this.sliderEl.style.setProperty('--slider-offset', `-${this.pageIndex * 100}%`);
+      }
       if (this.dotsWrap) {
         Array.from(this.dotsWrap.children).forEach((dot, i) => {
           dot.classList.toggle('is-active', i === this.pageIndex);
