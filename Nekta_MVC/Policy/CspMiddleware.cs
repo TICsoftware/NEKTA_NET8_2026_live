@@ -39,7 +39,13 @@ public class CspMiddleware
             "https://fonts.googleapis.com " +
             "https://cdn.jsdelivr.net " +
             "https://cdnjs.cloudflare.com " +
-            $"'nonce-{nonce}'; " +
+            "'unsafe-inline'; " +
+            "style-src-elem 'self' " +
+            "https://fonts.googleapis.com " +
+            "https://cdn.jsdelivr.net " +
+            "https://cdnjs.cloudflare.com " +
+            "'unsafe-inline'; " +
+            "style-src-attr 'unsafe-inline'; " +
 
             "font-src 'self' " +
             "https://fonts.gstatic.com " +

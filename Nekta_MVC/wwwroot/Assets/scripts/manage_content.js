@@ -197,6 +197,116 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
         $("#spotTemplatesModalBody").html("");
     }
 
+    function getPageCspNonce() {
+        if (window.__cspNonce) {
+            return window.__cspNonce;
+        }
+        var scripts = document.getElementsByTagName("script");
+        for (var i = 0; i < scripts.length; i++) {
+            if (scripts[i].nonce) {
+                return scripts[i].nonce;
+            }
+        }
+        return "";
+    }
+
+    // jQuery .load() downloads <script src> and runs the file as inline code.
+    // A CSP nonce blocks that inline execution, so the partial's submit handler never binds.
+    function loadSpotPartial(url, onDone) {
+        $.ajax({
+            url: url,
+            type: "GET",
+            dataType: "text",
+            cache: false
+        }).done(function (html) {
+            var nonce = getPageCspNonce();
+            var container = document.createElement("div");
+            container.innerHTML = html || "";
+
+            var oldScripts = Array.prototype.slice.call(container.querySelectorAll("script"));
+            oldScripts.forEach(function (node) {
+                node.parentNode.removeChild(node);
+            });
+
+            var target = document.getElementById("spotTemplatesModalBody");
+            if (!target) {
+                return;
+            }
+            target.innerHTML = "";
+            while (container.firstChild) {
+                target.appendChild(container.firstChild);
+            }
+
+            var runnable = [];
+            oldScripts.forEach(function (node) {
+                var type = (node.getAttribute("type") || "").toLowerCase();
+                var src = node.getAttribute("src");
+                var code = node.textContent || "";
+                if (type === "importmap") {
+                    return;
+                }
+                if (!src && !code.trim()) {
+                    return;
+                }
+                runnable.push(node);
+            });
+
+            if (!runnable.length) {
+                if (typeof onDone === "function") {
+                    onDone();
+                }
+                return;
+            }
+
+            var remaining = runnable.length;
+            function finishOne() {
+                remaining -= 1;
+                if (remaining === 0 && typeof onDone === "function") {
+                    onDone();
+                }
+            }
+
+            var previous = document.querySelectorAll('script[data-spot-partial="1"]');
+            Array.prototype.forEach.call(previous, function (node) {
+                if (node.parentNode) {
+                    node.parentNode.removeChild(node);
+                }
+            });
+
+            runnable.forEach(function (oldScript) {
+                var type = oldScript.getAttribute("type");
+                var typeLower = (type || "").toLowerCase();
+                var src = oldScript.getAttribute("src");
+                var script = document.createElement("script");
+                script.setAttribute("data-spot-partial", "1");
+                if (type) {
+                    script.type = type;
+                }
+                if (nonce) {
+                    script.nonce = nonce;
+                }
+                if (src) {
+                    script.onload = finishOne;
+                    script.onerror = finishOne;
+                    script.src = src;
+                    document.head.appendChild(script);
+                } else {
+                    if (typeLower === "module") {
+                        script.onload = finishOne;
+                        script.onerror = finishOne;
+                    }
+                    script.text = oldScript.textContent || "";
+                    document.head.appendChild(script);
+                    if (typeLower !== "module") {
+                        finishOne();
+                    }
+                }
+            });
+        }).fail(function (xhr) {
+            alert(xhr.status + " : " + xhr.responseText);
+        });
+    }
+
     /**
      * Opens the spot-templates modal and inits CKEditor on .editor-full inside the loaded partial.
      * Must not depend on initCkEditors existing at registration time (async ckeditor5 load).
@@ -496,7 +606,7 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
         var partialurl = "/DynamicData/AddData_Temp?encId=" + encodeURIComponent(tempId + '|$|' + encryptId) +
             "&returnUrl=" + encodeURI(window.location.pathname);
 
-        $("#spotTemplatesModalBody").load(partialurl, function () {
+        loadSpotPartial(partialurl, function () {
             showSpotTemplatesModalAndInitEditors();
         });
     });
@@ -516,7 +626,7 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
         var partialurl = "/DynamicData/AddData?encId=" + encodeURIComponent(encryptcontId + '|$|' + encryptId) +
             "&returnUrl=" + encodeURI(window.location.pathname);
 
-        $("#spotTemplatesModalBody").load(partialurl, function () {
+        loadSpotPartial(partialurl, function () {
             showSpotTemplatesModalAndInitEditors();
         });
     });
@@ -537,7 +647,7 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
 
         var partialurl = "/DynamicData/EditData?encId=" + encodeURIComponent(encryptId) + "&gid=" + group_Id + "&cont_id=" + content_Id;
 
-        $("#spotTemplatesModalBody").load(partialurl, function () {
+        loadSpotPartial(partialurl, function () {
             showSpotTemplatesModalAndInitEditors();
         });
     });
@@ -557,7 +667,7 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
 
         var partialurl = "/DynamicData/EditData_Temp?encId=" + encodeURIComponent(encryptId) + "&gid=" + group_Id + "&temp_cont_id=" + cont_temp_id;
 
-        $("#spotTemplatesModalBody").load(partialurl, function () {
+        loadSpotPartial(partialurl, function () {
             showSpotTemplatesModalAndInitEditors();
         });
     });
@@ -578,7 +688,7 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
 
         var partialurl = "/DynamicData/EditMainComponent_Temp?encId=" + encodeURIComponent(encryptId) + "&gid=" + group_Id + "&temp_cont_id=" + cont_temp_id;
 
-        $("#spotTemplatesModalBody").load(partialurl, function () {
+        loadSpotPartial(partialurl, function () {
             showSpotTemplatesModalAndInitEditors();
         });
     });
@@ -629,7 +739,7 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
         var partialurl = "/DynamicData/AddMainComponent_Temp?encId=" + encodeURIComponent(tempId + '|$|' + encryptId) +
             "&returnUrl=" + encodeURI(window.location.pathname);
 
-        $("#spotTemplatesModalBody").load(partialurl, function () {
+        loadSpotPartial(partialurl, function () {
             showSpotTemplatesModalAndInitEditors();
         });
     });
@@ -650,7 +760,7 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
         var partialurl = "/DynamicData/EditComponent?encId=" + encodeURIComponent(encryptId) +
             "&gid=" + group_Id + "&cont_id=" + content_Id;
 
-        $("#spotTemplatesModalBody").load(partialurl, function () {
+        loadSpotPartial(partialurl, function () {
             showSpotTemplatesModalAndInitEditors();
         });
     });
@@ -692,7 +802,7 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
         var partialurl = "/DynamicData/AddMainComponent?encId=" + encodeURIComponent(encryptcontId + '|$|' + encryptId) +
             "&returnUrl=" + encodeURI(window.location.pathname);
 
-        $("#spotTemplatesModalBody").load(partialurl, function () {
+        loadSpotPartial(partialurl, function () {
             showSpotTemplatesModalAndInitEditors();
         });
     });
@@ -889,7 +999,7 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
         var partialurl = "/DynamicDataReprocess/AddData?encId=" + encodeURIComponent(encryptcontId + '|$|' + encryptId) +
             "&returnUrl=" + encodeURI(window.location.pathname);
 
-        $("#spotTemplatesModalBody").load(partialurl, function () {
+        loadSpotPartial(partialurl, function () {
             showSpotTemplatesModalAndInitEditors();
         });
     });
@@ -910,7 +1020,7 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
         var partialurl = "/DynamicDataReprocess/AddMainComponent?encId=" + encodeURIComponent(encryptcontId + '|$|' + encryptId) +
             "&returnUrl=" + encodeURI(window.location.pathname);
 
-        $("#spotTemplatesModalBody").load(partialurl, function () {
+        loadSpotPartial(partialurl, function () {
             showSpotTemplatesModalAndInitEditors();
         });
     });
@@ -931,7 +1041,7 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
         var partialurl = "/DynamicDataReprocess/EditComponent?encId=" + encodeURIComponent(encryptId) +
             "&gid=" + group_Id + "&cont_id=" + content_Id;
 
-        $("#spotTemplatesModalBody").load(partialurl, function () {
+        loadSpotPartial(partialurl, function () {
             showSpotTemplatesModalAndInitEditors();
         });
     });
@@ -952,7 +1062,7 @@ window.Load_Edit_context_details = function (isrefresh, _templateid, _language_i
 
         var partialurl = "/DynamicDataReprocess/EditData?encId=" + encodeURIComponent(encryptId) + "&gid=" + group_Id + "&cont_id=" + content_Id;
 
-        $("#spotTemplatesModalBody").load(partialurl, function () {
+        loadSpotPartial(partialurl, function () {
             showSpotTemplatesModalAndInitEditors();
         });
     });
@@ -998,6 +1108,84 @@ function validate_form() {
 }
 
 window.validate_form = validate_form;
+
+function validateReprocessDynamicForm($form) {
+    var isValid = true;
+    $form.find(".error-msg").text("");
+
+    $form.find(".dynamic-field").each(function () {
+        var value = ($(this).val() || "").toString();
+        var required = $(this).data("required") == "true" || $(this).data("required") === true;
+        var validation = $(this).data("validation");
+        var message = $(this).data("message");
+        var name = $(this).data("name");
+        var errorContainer = $(this).closest(".mb-3").find(".error-msg");
+
+        if (required && value.trim() === "") {
+            errorContainer.text(message || (name + " is required"));
+            this.scrollIntoView({ behavior: "smooth", block: "center" });
+            $(this).focus();
+            isValid = false;
+            return false;
+        }
+
+        if (validation && value) {
+            try {
+                var regex = new RegExp(validation);
+                if (!regex.test(value)) {
+                    errorContainer.text(message || (name + " is invalid"));
+                    this.scrollIntoView({ behavior: "smooth", block: "center" });
+                    $(this).focus();
+                    isValid = false;
+                    return false;
+                }
+            } catch (e) {
+                console.error("Invalid regex for", name);
+            }
+        }
+    });
+
+    return isValid;
+}
+
+$(document)
+    .off("submit.editDataReprocess", "#EditContextDetailsForm")
+    .on("submit.editDataReprocess", "#EditContextDetailsForm", function (e) {
+        var $form = $(this);
+        var action = $form.attr("action") || "";
+        if (action.indexOf("DynamicDataReprocess") < 0) {
+            return;
+        }
+
+        e.preventDefault();
+
+        if (window.syncCkEditorsToSource) {
+            window.syncCkEditorsToSource(this);
+        }
+
+        if (!validateReprocessDynamicForm($form)) {
+            return;
+        }
+
+        $.ajax({
+            url: action,
+            type: "POST",
+            data: $form.serialize(),
+            success: function (response) {
+                if (response && response.success) {
+                    alert("Data updated successfully");
+                    if (typeof window.Load_Edit_context_Published_details === "function") {
+                        window.Load_Edit_context_Published_details(true);
+                    }
+                } else {
+                    alert((response && response.message) || "Update failed");
+                }
+            },
+            error: function () {
+                alert("Error occurred");
+            }
+        });
+    });
 
 $(document)
     .off("click.contentThumbPrevent", ".content-thumb-link")

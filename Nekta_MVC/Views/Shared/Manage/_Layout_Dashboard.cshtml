@@ -143,8 +143,9 @@
             }
         }
     </script>
+    <script nonce="@cspNonce">window.__cspNonce = "@cspNonce";</script>
     <script src="~/Assets/scripts/add_ck_editor.js" type="module"></script>
-    <script src="~/Assets/scripts/manage_content.js" type="module"></script>
+    <script type="module" src="@Url.Content("~/Assets/scripts/manage_content.js")?v=20261202b"></script>
     <script src="~/Assets/scripts/content_context_accordion.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
