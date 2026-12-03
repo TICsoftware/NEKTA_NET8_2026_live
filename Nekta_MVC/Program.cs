@@ -94,13 +94,25 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(optio
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-// if (!app.Environment.IsDevelopment())
-// {
-//     //app.UseExceptionHandler("/Error");
-//      app.UseDeveloperExceptionPage();
-//     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-//     app.UseHsts();
-// }
+if (!app.Environment.IsDevelopment())
+{
+    //app.UseExceptionHandler("/Error");
+     app.UseDeveloperExceptionPage();
+    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseHsts();
+}
+
+
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        context.Response.Headers.Remove("Server");
+        return Task.CompletedTask;
+    });
+
+    await next();
+});
 
 
 
@@ -119,7 +131,7 @@ app.UseForwardedHeaders(new ForwardedHeadersOptions
 });
 
 //uncomment while live
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseStaticFiles(new StaticFileOptions
 {
@@ -128,18 +140,11 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = "/Assets"
 });
 
+// Handles 404, 403, etc. when no endpoint produces the response
+app.UseStatusCodePagesWithReExecute("/Error");
 
-// var rewriteOptions = new RewriteOptions()
 
-//     .AddRedirect("(?i)^/testslist$", "/tests-and-services", 301)
-//     .AddRedirect("(?i)^/joinTeam$", "/clinical-expertise/our-team", 301)
-//     .AddRedirect("(?i)^/antibodies$", "/", 301)
-//     .AddRedirect("(?i)^/trainingAcademy$", "/", 301)
-//     .AddRedirect("(?i)^/researchMaterial$", "/", 301)
-//     .AddRedirect("(?i)^/aboutCOP$", "/about-cop", 301)
-//     .AddRedirect("(?i)^/contactUs$", "/contactus", 301);
 
-//app.UseRewriter(rewriteOptions);
 
 
 var redirects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -189,6 +194,13 @@ var redirects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 
     // Old 404 URLs
     { @"^our-brands/?$", "/solutions/culinary-excellence" },
+
+    
+     { @"^solutions/?$", "/solutions/culinary-excellence" },
+
+    { @"^segments/?$", "/segments/business-and-corporates" },
+
+
     { @"^giftqlub/?$", "/" }
 };
 
@@ -208,6 +220,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedCultures = new[] { culture },
     SupportedUICultures = new[] { culture }
 });
+
+
+
 app.Use(async (context, next) =>
 {
     context.Response.Headers["Vary"] = "Accept-Encoding";
@@ -218,23 +233,29 @@ app.Use(async (context, next) =>
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     context.Response.Headers["X-Permitted-Cross-Domain-Policies"] = "none";
     //uncommen for live after ssl
-    //context.Response.Headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+
     context.Response.Headers["Permissions-Policy"] = "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(self), payment=(), fullscreen=(self)";
     context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
     context.Response.Headers["Pragma"] = "no-cache";
     context.Response.Headers["Expires"] = "0";
 
+    context.Response.Headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+
     // Remove unwanted headers
     context.Response.Headers.Remove("Server");
     context.Response.Headers.Remove("X-Powered-By");
     context.Response.Headers.Remove("X-AspNetMvc-Version");
+    context.Response.Headers.Remove("X-AspNet-Version");
 
     await next();
 });
 
+
+
 app.UseCspPolicy();
 
 app.UseRouting();
+
 
 app.UseSession();
 

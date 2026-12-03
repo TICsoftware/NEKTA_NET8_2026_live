@@ -22,6 +22,24 @@
             ? qs(".edge-swiper-next", navContainer)
             : null;
 
+        const elementScale = (el) => {
+            if (!el) return 1;
+            const cs = getComputedStyle(el);
+            if (cs.scale && cs.scale !== "none") {
+                const n = parseFloat(cs.scale);
+                if (n > 0) return n;
+            }
+            const transform = cs.transform;
+            if (transform && transform !== "none") {
+                const match = transform.match(/matrix\(([^)]+)\)/);
+                if (match) {
+                    const a = parseFloat(match[1].split(",")[0]);
+                    if (a > 0) return a;
+                }
+            }
+            return 1;
+        };
+
         const placeNavArrows = () => {
             if (!navContainer) return;
             const swiperInst = sliderRoot.swiper;
@@ -37,9 +55,15 @@
             const rootRect = sliderRoot.getBoundingClientRect();
             const imgRect = img.getBoundingClientRect();
             if (imgRect.height < 8 || imgRect.width < 8) return;
+            // The entrance animation scales the photo down. Measuring that
+            // scaled box pulls the arrows inside the card on first load.
+            const imgScale = elementScale(img);
+            const groupScale = elementScale(img.closest(".group"));
+            const layoutWidth = imgRect.width / (imgScale * groupScale);
+            const width = layoutWidth * (groupScale > 0 ? groupScale : 1);
             const top = imgRect.top - rootRect.top + imgRect.height / 2;
             navContainer.style.setProperty("--edge-nav-top", `${top}px`);
-            navContainer.style.setProperty("--edge-nav-width", `${imgRect.width}px`);
+            navContainer.style.setProperty("--edge-nav-width", `${width}px`);
         };
 
         let placeNavRaf = 0;
@@ -239,7 +263,11 @@
         if (!edgeSwiper || typeof edgeSwiper.slideNext !== "function") return;
 
         sliderRoot.dataset.edgeSwiperReady = "1";
-        playEdgeEntrance(sliderRoot, edgeSwiper);
+        const entrance = playEdgeEntrance(sliderRoot, edgeSwiper);
+        if (entrance && typeof entrance.eventCallback === "function") {
+            entrance.eventCallback("onComplete", placeNavArrows);
+            entrance.eventCallback("onReverseComplete", placeNavArrows);
+        }
         schedulePlaceNav();
         setTimeout(placeNavArrows, 750);
 
@@ -373,6 +401,8 @@
                 ease: "power3.out",
             }, 0.32);
         }
+
+        return tl;
     }
 
     function initCenterModeSlider() {

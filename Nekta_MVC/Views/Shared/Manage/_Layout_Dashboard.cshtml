@@ -129,8 +129,9 @@
     <script src="/lib/jquery-validation/dist/jquery.validate.min.js"></script>
     <script src="/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" nonce="@cspNonce" />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js" ></script>
     <link rel="stylesheet" href="~/Assets/css/media-manager.css" />
     <script src="~/Assets/scripts/media-manager.js"></script>
 
@@ -142,8 +143,9 @@
             }
         }
     </script>
+    <script nonce="@cspNonce">window.__cspNonce = "@cspNonce";</script>
     <script src="~/Assets/scripts/add_ck_editor.js" type="module"></script>
-    <script src="~/Assets/scripts/manage_content.js" type="module"></script>
+    <script type="module" src="@Url.Content("~/Assets/scripts/manage_content.js")?v=20261202b"></script>
     <script src="~/Assets/scripts/content_context_accordion.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

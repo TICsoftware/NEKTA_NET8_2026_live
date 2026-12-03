@@ -2,12 +2,12 @@
    HEADER
 ========================= */
 .icon-sprite {position: absolute;width: 0; height: 0; overflow: hidden;}
-.header-wrap{ position:fixed; top:20px;z-index:1000;width:100%;  transition:top .25s ease;}
-.bar{ margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:24px 46px; background:var(--color-primary); border-radius:999px; box-shadow:0 6px 24px rgba(28,25,24,0.08); transition:box-shadow .25s ease; position:relative; z-index:1;width:100%;}
+.header-wrap{ position:fixed; top:20px;z-index:1000;width:100%;  transition:top .45s ease;}
+.bar{ margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 40px; background:rgba(246, 244, 230, 0.8); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(12px); border-radius:999px; box-shadow:0 8px 28px rgba(28,25,24,0.16); transition:box-shadow .45s ease, padding .45s ease; position:relative; z-index:1;width:100%;}
 #headerWrap.scrolled .bar{padding:14px 36px;}
 #headerWrap.scrolled.header-wrap{top:0;}
-.logo img {transition:max-width .20s ease;}
-#headerWrap.scrolled .logo img{max-width: 120px;}
+.logo img {width:156px; max-width:156px; height:auto; transition:width .45s ease, max-width .45s ease;}
+#headerWrap.scrolled .logo img{width:124px; max-width:124px;}
 .bar.elevated{box-shadow:0 10px 30px rgba(28,25,24,0.14);}
 .logo{position:relative; text-decoration:none; display:flex; align-items:center; flex-shrink:0;transition:opacity .2s ease;}
 .desktop-nav{ display:flex; align-items:center; gap:2px; flex:1; justify-content:flex-end; margin-right:4px;}
@@ -258,7 +258,8 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--color-secondary);
     #headerWrap.scrolled .bar {padding: 10px 20px 10px 20px;}
     .header-wrap{top:12px; padding:0 20px;}
     .header-wrap .container{padding:0 0px;}
-    .header-wrap .logo img {max-width: 120px;} 
+    .header-wrap .logo img,
+    #headerWrap.scrolled .logo img { width: 120px; max-width: 120px; } 
 
   
 }
@@ -350,7 +351,7 @@ footer h4{font-size: var(--text-h4);font-family: var(--font-heading);  font-weig
 
 @media (min-width: 1200px) and (max-width: 1366px){
 .footer-text, .footer-link { font-size: 0.875rem; font-weight: 500;}
-.logo img { transition: max-width .20s ease; max-width: 10vw;}
+.logo img { width: 146px; max-width: 146px; transition: width .45s ease, max-width .45s ease; }
 .bar {padding: 14px 40px;}
 .nav-item > button, .nav-item > .nav-plain {
 

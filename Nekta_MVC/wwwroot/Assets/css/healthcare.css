@@ -135,6 +135,18 @@ right: -9vw;
     .bc-experience-section .bc-plate-wrap .bc-clients-patch {
         right: 2%;
         bottom: -8%;
+        min-width: 0;
+        max-width: 58%;
+        border-radius: 16px;
+        padding: 10px 14px;
+    }
+    .bc-experience-section .bc-plate-wrap .bc-clients-patch .counter {
+        font-size: 20px !important;
+    }
+    .bc-experience-section .bc-plate-wrap .bc-clients-patch p {
+        font-size: 14px !important;
+        line-height: 1.15;
+        margin: 0 0 2px;
     }
 }
 

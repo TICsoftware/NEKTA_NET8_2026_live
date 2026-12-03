@@ -15,7 +15,7 @@
 
 .bc-clients-patch {
     position: absolute;
-    right: -20%;
+    right: -14%;
     bottom: 1%;
     z-index: 5;
     width: max-content;
@@ -186,14 +186,14 @@ box-shadow: 0 24px 45px rgba(67, 60, 40, 0.22); display: none; z-index: 5;}
         right: 2%;
         bottom: -8%;
         width: max-content;
-        min-width: 160px;
-        max-width: 92%;
-        border-radius: 20px;
-        padding: 12px 14px;
+        min-width: 0;
+        max-width: 58%;
+        border-radius: 16px;
+        padding: 10px 14px;
         background: #fffdf8;
     }
-    .bc-clients-patch .counter { font-size: 1.65rem; }
-    .bc-clients-patch p { font-size: 14px; line-height: 1.1; margin: 0 0 2px; max-width: 7em; }
+    .bc-clients-patch .counter { font-size: 20px !important; }
+    .bc-clients-patch p { font-size: 14px !important; line-height: 1.15; margin: 0 0 2px; max-width: 9em; }
     .bc-plate-wrap {width: min(100%, 620px);}
   .bc-plate-wrap::before{ width: 100%; height: 100%; right: 0;top: 48%;}
  
@@ -216,7 +216,7 @@ box-shadow: 0 24px 45px rgba(67, 60, 40, 0.22); display: none; z-index: 5;}
 
     .bc-clients-patch {
     position: absolute;
-    right: -20%;
+    right: -14%;
     bottom: 1%;
     z-index: 5;
     width: max-content;

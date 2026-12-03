@@ -1,4 +1,5 @@
 (function () {
+
     window.validateDynamicForm = function () {
         var isValid = true;
         $(".error-msg").text("");
@@ -43,6 +44,7 @@
         .on("submit.editDataReprocess", "#EditContextDetailsForm", function (e) {
             e.preventDefault();
 
+           
             if (window.syncCkEditorsToSource) {
                 window.syncCkEditorsToSource(
                     document.getElementById("EditContextDetailsForm")
