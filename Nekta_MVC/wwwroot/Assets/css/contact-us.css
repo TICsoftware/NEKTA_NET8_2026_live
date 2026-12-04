@@ -1014,7 +1014,9 @@ position: absolute;
     .cu-follow-section .section-title-outer  {max-width: 65vw}
     .reach-card {padding: 36px 35px 44px;}
     .office-card {padding: 33px 28px 40px !important;}
-
+    .reach-line .reach-value {
+        font-size: clamp(13px, 0.95vw, 16px);
+    }
 
 
 
@@ -1192,22 +1194,54 @@ position: absolute;
     .reach-card { padding: 34px 30px 48px; }
     .reach-line .reach-value {
 
-    font-size: clamp(17px, 0.95vw, 16px);
+    font-size: clamp(15px, 0.95vw, 16px);
   
 }
     
 }
 
-/* Mail icon: vertically centred with "Email id :" and the email */
+/* ==========================================================
+   MAIL ICON – centred with "Email id :" and the email
+   ========================================================== */
+.reach-line {
+    align-items: center !important;    /* centre the icon, label and email on one axis */
+}
+
 .reach-line > p:first-child {
-    display: block;               /* was flex – needed for inline alignment */
-    height: auto;                 /* remove the fixed 1em box */
-    align-self: baseline;         /* sit on the same baseline as label + email */
-    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    height: auto;
+    line-height: 0;                   /* removes the extra space under the image */
 }
+
 .reach-line > p:first-child .reach-icon {
-    display: inline-block;
-    vertical-align: middle;       /* centre the icon on the text height */
-    position: relative;
-    top: -0.05em;                 /* optical nudge; adjust ±0.05em if needed */
+    display: block;
+    width: 18px;
+    height: 18px;
+    position: static;
+    top: auto;
+    transform: translateY(1px);       /* optical nudge for the serif label: 0–2px */
 }
+
+/* Same line-height on label and email so their centres line up */
+.reach-line > h4,
+.reach-line > p:last-child,
+.reach-line .reach-value {
+    line-height: 1.2 !important;
+}
+
+/* Mobile: the email can wrap to 2 lines, so align to the first line instead */
+@media (max-width: 767px) {
+    .reach-line { align-items: flex-start !important; }
+
+    .reach-line > p:first-child {
+        align-self: flex-start;
+        height: calc(var(--reach-label-size) * 1.2);  /* same height as the label's line */
+    }
+
+    .reach-line > h4 { line-height: 1.2 !important; }
+    .reach-line > p:last-child { padding-top: 2px; }   /* matches the first email line to the label */
+    .reach-line .reach-value { line-height: 1.45 !important; }
+} 
