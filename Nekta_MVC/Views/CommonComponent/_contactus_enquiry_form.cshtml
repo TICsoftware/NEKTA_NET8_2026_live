@@ -86,6 +86,7 @@
                                 }
                             }
                         </select>
+                          <input type="hidden" asp-for="CityName" id="CityName" />
                         <span asp-validation-for="City" class="cu-field-error"></span>
                     </div>
                     <div class="cu-field cu-field--full">
@@ -101,6 +102,7 @@
                             }
                         </select>
                         <span asp-validation-for="Interest" class="cu-field-error"></span>
+                        <input type="hidden" asp-for="InterestName" id="InterestName" />
                     </div>
                     <div class="cu-field cu-field--full">
                         <label asp-for="Message">Tell us more.</label>

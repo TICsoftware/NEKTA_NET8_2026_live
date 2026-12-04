@@ -25,15 +25,22 @@ namespace Nekta_MVC.Models
         [StringLength(150)]
         public string? Email { get; set; }
 
-       // [Required(ErrorMessage = "Please enter your contact number")]
+        // [Required(ErrorMessage = "Please enter your contact number")]
         [RegularExpression(@"^\+?[1-9][\d\s-]{7,14}$", ErrorMessage = "Enter a valid contact number")]
         public string? Phone { get; set; }
 
         [Required(ErrorMessage = "Please select your city")]
         public string? City { get; set; }
 
+
+        public string? CityName { get; set; }
+
         [Required(ErrorMessage = "Please select an area of interest")]
         public string? Interest { get; set; }
+
+
+
+        public string? InterestName { get; set; }
 
         [StringLength(1000, ErrorMessage = "Message cannot exceed 1000 characters")]
         public string? Message { get; set; }

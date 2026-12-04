@@ -1,5 +1,24 @@
 $(document).ready(function () {
 
+
+     $('#Interest').on('change', function () {
+        var interestName = $(this).find('option:selected').text();
+
+        $('#InterestName').val(
+            $(this).val() ? interestName : ''
+        );
+    });
+
+    $('#City').on('change', function () {
+    var cityName = $(this).find('option:selected').text();
+
+    $('#CityName').val(
+        $(this).val() ? cityName : ''
+    );
+});
+
+
+
     $(document).on("submit", "#contactForm", function (e) {
         e.preventDefault();
 

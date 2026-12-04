@@ -13,14 +13,14 @@ public class ContactusController : Controller
     private readonly ILogger<ContactusController> _logger;
     private readonly IConfiguration _configuration;
     private readonly Contactus_BAL _bal;
-     
+
 
     public ContactusController(ILogger<ContactusController> logger, IConfiguration configuration)
     {
         _logger = logger;
         _configuration = configuration;
         _bal = new Contactus_BAL(configuration);
-        
+
     }
 
     [HttpGet]
@@ -82,8 +82,9 @@ public class ContactusController : Controller
                 Email = model.Email,
                 Phone = model.Phone,
                 CityId = Convert.ToInt32(model.City),
+                City = model.CityName ?? "",
                 InterestId = Convert.ToInt32(model.Interest),
-                Interest = model.Interest ?? "",
+                Interest = model.InterestName ?? "",
                 Query = model.Message,
                 Consent = model.Consent,
                 IPAddress = GetClientIpAddress()
