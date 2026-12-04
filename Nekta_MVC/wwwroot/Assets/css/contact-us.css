@@ -94,7 +94,7 @@
   /* ---------- Cards ---------- */
   .reach-grid{
     display:grid;
-    grid-template-columns:1fr 1fr;
+    grid-template-columns:repeat(3, 1fr);
     gap:28px;
     margin-bottom:110px;
   }
@@ -221,6 +221,10 @@
     left:-5%;
     width:325px;
     z-index:1;
+  }
+
+  @media (max-width:1100px){
+    .reach-grid{ grid-template-columns:1fr 1fr; }
   }
 
   @media (max-width:900px){
@@ -1079,4 +1083,131 @@ position: absolute;
 
 @media (max-width: 767px) {
     .reach-line { --reach-label-size: 1.2rem; }
+}
+
+
+
+/* ==========================================================
+   REACH CARDS – aligned rows (heading / para / email)
+   ========================================================== */
+.reach-grid {
+    position: relative;
+    z-index: 2;                       /* stay above deco bowl/plate */
+    grid-auto-rows: auto;
+}
+
+.reach-card {
+    display: grid;
+    grid-row: span 3;                 /* heading / para / email */
+    grid-template-rows: subgrid;      /* share row heights across cards */
+    row-gap: 0;
+    align-content: start;
+}
+
+/* lock each part to its own row, even if Intro is empty */
+.reach-card > h3          { grid-row: 1; margin: 0 0 12px; align-self: start; }
+.reach-card > p           { grid-row: 2; margin: 0;        align-self: start; }
+.reach-card > .reach-line { grid-row: 3; margin: 18px 0 0; align-self: start; }
+
+/* email on ONE line */
+.reach-line {
+    align-items: baseline;
+    flex-wrap: nowrap;
+}
+.reach-line > p:last-child {
+    white-space: nowrap;
+    overflow: visible;
+}
+.reach-line .reach-value {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    font-size: clamp(13px, 0.95vw, 18px);
+}
+
+/* Laptop widths: narrower cards → trim padding so the email fits */
+@media (max-width: 1440px) {
+    .reach-card { padding: 34px 28px 44px; }
+    .reach-line { --reach-label-size: 1.25rem; gap: 6px; }
+}
+
+/* Mobile: label on top, email below it (still one line) */
+@media (max-width: 767px) {
+    .reach-card { grid-row: auto; grid-template-rows: auto; display: block; }
+    .reach-card > .reach-line { margin-top: 16px; }
+    .reach-line { flex-wrap: wrap; row-gap: 4px; }
+    .reach-line > p:last-child { flex-basis: 100%; padding-left: 26px; }
+    .reach-line .reach-value { font-size: 14px; }
+}
+
+/* Mobile: label + email on the same row, email wraps inside its own column */
+@media (max-width: 767px) {
+    .reach-card { padding: 28px 22px 52px; }
+
+    .reach-line {
+        --reach-label-size: 1.1rem;
+        flex-wrap: nowrap;              /* never push email to a new line */
+        align-items: baseline;          /* label and email's first line share a baseline */
+        gap: 5px;
+    }
+    .reach-line > p:last-child {
+        flex: 1 1 0;                    /* takes the remaining width beside the label */
+        flex-basis: auto;
+        min-width: 0;
+        padding-left: 0;
+        white-space: normal;
+    }
+    .reach-line .reach-value {
+        white-space: normal;
+        overflow-wrap: anywhere;        /* stays inside the card */
+        font-size: 13.5px;
+        line-height: 1.45;
+    }
+}
+
+/* ==========================================================
+   EMAIL LINE – all screens: label + email same row,
+   email wraps inside its own column, never touches card edge
+   ========================================================== */
+.reach-line {
+    flex-wrap: nowrap;
+    align-items: baseline;
+}
+.reach-line > p:last-child {
+    flex: 1 1 0;
+    flex-basis: auto;
+    min-width: 0;                  /* allows the column to shrink within the card */
+    padding-left: 0;
+    white-space: normal;
+}
+.reach-line .reach-value {
+    white-space: normal;
+    overflow-wrap: anywhere;       /* safety: never overflow the card */
+    font-size: clamp(14px, 0.95vw, 16px);
+    line-height: 1.45;
+}
+
+/* Keep proper inner spacing on laptops */
+@media (min-width: 1101px) and (max-width: 1600px) {
+    .reach-card { padding: 34px 30px 48px; }
+    .reach-line .reach-value {
+
+    font-size: clamp(17px, 0.95vw, 16px);
+  
+}
+    
+}
+
+/* Mail icon: vertically centred with "Email id :" and the email */
+.reach-line > p:first-child {
+    display: block;               /* was flex – needed for inline alignment */
+    height: auto;                 /* remove the fixed 1em box */
+    align-self: baseline;         /* sit on the same baseline as label + email */
+    line-height: 1;
+}
+.reach-line > p:first-child .reach-icon {
+    display: inline-block;
+    vertical-align: middle;       /* centre the icon on the text height */
+    position: relative;
+    top: -0.05em;                 /* optical nudge; adjust ±0.05em if needed */
 }

@@ -128,3 +128,10 @@
  .edgeSwiper .swiper-slide-active .edge-details { gap:8px}
 
 }
+
+.edgeSwiper .edge-details > div:last-child,
+.edgeSwiper .edge-details > div:last-child * {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+.edgeSwiper .edge-details > div:first-child { flex: 1 1 auto; min-width: 0; }
