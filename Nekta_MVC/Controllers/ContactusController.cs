@@ -83,7 +83,7 @@ public class ContactusController : Controller
                 Phone = model.Phone,
                 CityId = Convert.ToInt32(model.City),
                 InterestId = Convert.ToInt32(model.Interest),
-                Interest=model.Interest,
+                Interest = model.Interest ?? "",
                 Query = model.Message,
                 Consent = model.Consent,
                 IPAddress = GetClientIpAddress()
