@@ -43,9 +43,12 @@
 
     if (loopEnabled) {
         let cloneIndex = 0;
+        // Add only complete sets of testimonials so the order never breaks
+        // where the loop wraps (no repeated neighbours once there are enough).
         while (
             wrapper.querySelectorAll(":scope > .swiper-slide").length <
-            requiredTotalSlides
+                requiredTotalSlides ||
+            cloneIndex % originalCount !== 0
         ) {
             const clone = originalSlides[cloneIndex % originalCount].cloneNode(
                 true,
@@ -92,7 +95,24 @@
         on: {
             init(swiper) {
                 // Keep first logical slide in center at startup.
-                if (swiper.params.loop) swiper.slideToLoop(0, 0, false);
+                // Start on a middle copy of the first testimonial so there are
+                // slides on both sides of the center card on page load.
+                if (swiper.params.loop) {
+                    const middle = (swiper.slides.length - 1) / 2;
+                    let startIndex = 0;
+                    swiper.slides.forEach((slide, index) => {
+                        const isFirst =
+                            Number(slide.getAttribute("data-swiper-slide-index")) %
+                                originalCount === 0;
+                        if (
+                            isFirst &&
+                            Math.abs(index - middle) < Math.abs(startIndex - middle)
+                        ) {
+                            startIndex = index;
+                        }
+                    });
+                    swiper.slideTo(startIndex, 0, false);
+                }
                 buildAndSyncPagination(swiper);
                 updateTestimonialDepth(swiper);
                 requestAnimationFrame(() => syncPagination(swiper));
