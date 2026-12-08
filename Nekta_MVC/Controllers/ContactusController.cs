@@ -1,4 +1,5 @@
 using System.Data;
+using Core_project_BusinessLogic;
 using Microsoft.AspNetCore.Mvc;
 using Nekta_BusinessLogic.BAL;
 using Nekta_BusinessLogic.Entity;
@@ -76,19 +77,35 @@ public class ContactusController : Controller
         {
             var entity = new ContactUsEnquiry
             {
-                FullName = model.FullName,
-                Designation = model.Designation,
-                Organisation = model.Organisation,
-                Email = model.Email,
-                Phone = model.Phone,
+                FullName = CryptoEngine.Encrypt(model.FullName),
+                Designation = CryptoEngine.Encrypt(model.Designation),
+                Organisation = CryptoEngine.Encrypt(model.Organisation),
+                Email = CryptoEngine.Encrypt(model.Email),
+                Phone = CryptoEngine.Encrypt(model.Phone),
                 CityId = Convert.ToInt32(model.City),
                 City = model.CityName ?? "",
                 InterestId = Convert.ToInt32(model.Interest),
                 Interest = model.InterestName ?? "",
-                Query = model.Message,
+                Query = CryptoEngine.Encrypt(model.Message),
                 Consent = model.Consent,
                 IPAddress = GetClientIpAddress()
             };
+
+            // var entity = new ContactUsEnquiry
+            // {
+            //     FullName = model.FullName,
+            //     Designation = model.Designation,
+            //     Organisation = model.Organisation,
+            //     Email = model.Email,
+            //     Phone = model.Phone,
+            //     CityId = Convert.ToInt32(model.City),
+            //     City = model.CityName ?? "",
+            //     InterestId = Convert.ToInt32(model.Interest),
+            //     Interest = model.InterestName ?? "",
+            //     Query = model.Message,
+            //     Consent = model.Consent,
+            //     IPAddress = GetClientIpAddress()
+            // };
 
             using var enquiryBal = new ContactusEnquiry_BAL(_configuration);
 
@@ -165,12 +182,12 @@ public class ContactusController : Controller
         {
             var entity = new SalesEnquiry
             {
-                FullName = model.FullName,
-                Organisation = model.Organisation,
-                Email = model.Email,
-                Phone = model.Phone,
+                FullName = CryptoEngine.Encrypt(model.FullName),
+                Organisation = CryptoEngine.Encrypt(model.Organisation),
+                Email = CryptoEngine.Encrypt(model.Email),
+                Phone = CryptoEngine.Encrypt(model.Phone),
                 InterestId = Convert.ToInt32(model.Interest),
-                Query = model.Message,
+                Query = CryptoEngine.Encrypt(model.Message),
                 IPAddress = GetClientIpAddress()
             };
 
