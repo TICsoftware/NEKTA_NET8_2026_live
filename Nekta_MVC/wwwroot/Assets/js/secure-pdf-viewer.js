@@ -14,7 +14,7 @@
 
     if (typeof pdfjsLib === "undefined") {
 
-        console.error("PDF.js not loaded. Check pdf.min.js path.");
+        console.error("PDF.js not loaded.");
 
         viewer.innerHTML =
             '<div class="pdf-error">PDF.js library not loaded.</div>';
@@ -22,7 +22,6 @@
         return;
     }
 
-    // PDF.js worker
     pdfjsLib.GlobalWorkerOptions.workerSrc =
         workerUrlElement.value;
 
@@ -36,28 +35,24 @@
 
         try {
 
-            const pdfUrl = pdfUrlElement.value;
-
             const loadingTask = pdfjsLib.getDocument({
-                url: pdfUrl
+                url: pdfUrlElement.value
             });
 
             pdfDoc = await loadingTask.promise;
 
             await renderAll();
 
-        }
-        catch (error) {
+        } catch (error) {
 
             console.error("PDF loading error:", error);
 
             viewer.innerHTML =
                 '<div class="pdf-error">Unable to load PDF.</div>';
-
         }
     }
 
-    // Render all pages
+    // Render all PDF pages
     async function renderAll() {
 
         if (!pdfDoc) return;
@@ -68,7 +63,6 @@
         }
 
         rendering = true;
-
         viewer.innerHTML = "";
 
         zoomLabel.textContent =
@@ -91,7 +85,6 @@
                 wrap.className = "page";
 
                 const canvas = document.createElement("canvas");
-
                 const ctx = canvas.getContext("2d");
 
                 canvas.width = Math.ceil(viewport.width);
@@ -105,24 +98,17 @@
                     viewport: viewport
                 }).promise;
 
-                drawWatermark(
-                    ctx,
-                    canvas.width,
-                    canvas.height
-                );
-
+                // Watermark removed
             }
 
-        }
-        catch (error) {
+        } catch (error) {
 
             console.error("PDF rendering error:", error);
 
             viewer.innerHTML =
                 '<div class="pdf-error">Error rendering PDF.</div>';
 
-        }
-        finally {
+        } finally {
 
             rendering = false;
 
@@ -130,52 +116,17 @@
             zoomOutButton.disabled = false;
 
             if (pendingScale !== null) {
-
                 pendingScale = null;
-
                 await renderAll();
             }
         }
-    }
-
-    // Watermark
-    function drawWatermark(ctx, width, height) {
-
-        ctx.save();
-
-        ctx.font = "20px Arial";
-        ctx.fillStyle = "rgba(120,120,120,0.20)";
-        ctx.textAlign = "center";
-
-        const watermark =
-            "CONFIDENTIAL | " + new Date().toLocaleString();
-
-        for (let y = -height; y < height * 2; y += 170) {
-
-            for (let x = -width; x < width * 2; x += 280) {
-
-                ctx.save();
-
-                ctx.translate(x, y);
-                ctx.rotate(-0.75);
-
-                ctx.fillText(watermark, 0, 0);
-
-                ctx.restore();
-
-            }
-        }
-
-        ctx.restore();
     }
 
     // Zoom In
     zoomInButton.addEventListener("click", function () {
 
         if (scale < 3) {
-
             scale = Math.min(3, scale + 0.25);
-
             renderAll();
         }
 
@@ -185,9 +136,7 @@
     zoomOutButton.addEventListener("click", function () {
 
         if (scale > 0.5) {
-
             scale = Math.max(0.5, scale - 0.25);
-
             renderAll();
         }
 
@@ -199,19 +148,14 @@
         viewer.classList.add("blur");
 
         setTimeout(function () {
-
             viewer.classList.remove("blur");
-
         }, 1200);
     }
 
     // Disable right-click
     document.addEventListener("contextmenu", function (e) {
-
         e.preventDefault();
-
         blurViewer();
-
     });
 
     // Disable common keyboard shortcuts
@@ -223,38 +167,28 @@
             (e.ctrlKey &&
                 ["c", "a", "p", "s", "u"].includes(e.key.toLowerCase()))
         ) {
-
             e.preventDefault();
-
             blurViewer();
         }
 
     });
 
-    // Disable copy and drag
+    // Disable copy and selection
     ["copy", "cut", "dragstart", "selectstart"].forEach(function (eventName) {
 
         document.addEventListener(eventName, function (e) {
-
             e.preventDefault();
-
             blurViewer();
-
         });
 
     });
 
-    // Browser loses focus
     window.addEventListener("blur", function () {
-
         viewer.classList.add("blur");
-
     });
 
     window.addEventListener("focus", function () {
-
         viewer.classList.remove("blur");
-
     });
 
     // Initialize

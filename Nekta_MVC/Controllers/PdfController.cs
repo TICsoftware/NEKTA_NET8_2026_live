@@ -37,7 +37,7 @@ public class PdfController : Controller
             return BadRequest();
 
         // Only allow files from uploads/pdf
-        var normalizedPath = filePath.Replace('\\', '/').TrimStart('/');
+        var normalizedPath = CryptoEngine.Decrypt(filePath).ToString().Replace('\\', '/').TrimStart('/');
 
         if (!normalizedPath.StartsWith(
             "uploads/pdf/",

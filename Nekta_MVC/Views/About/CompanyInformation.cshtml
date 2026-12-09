@@ -1,3 +1,4 @@
+@using Core_project_BusinessLogic
 @using Nekta_MVC.Helpers
 @model Nekta_BusinessLogic.Entity.AboutModel
 @{
@@ -194,7 +195,7 @@
                 @foreach (var item in Model.AnnualReturn_List)
                 {
                     <a href="@Url.Action("ViewPolicyPdf", "Pdf",
-                                new { filePath = item.MediafilePath })" target="_blank" rel="noopener"
+                                new { filePath = CryptoEngine.Encrypt(item.MediafilePath) })" target="_blank" rel="noopener"
                        class="info-card annual-return-card flex items-center gap-3">
 
                         <span class="policy-icon">
