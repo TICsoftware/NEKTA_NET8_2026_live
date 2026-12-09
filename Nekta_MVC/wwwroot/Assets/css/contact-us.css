@@ -650,6 +650,13 @@ position: absolute;
     border-radius: 999px 999px 16px 16px;
 }
 
+
+
+.cu-form-alert--success{
+  color: greenyellow;
+    margin-top: 20px;
+}
+
 @media (min-width: 1024px) {
     .cu-arch-media {
         width: 100%;
