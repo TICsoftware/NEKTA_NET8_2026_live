@@ -122,6 +122,16 @@ namespace Nekta_MVC.Routes
               defaults: new { controller = "Blogs", action = "Index", title = "blogs" }
           );
 
+          app.MapControllerRoute(
+    name: "policy-pdf",
+    pattern: "Pdf/view-policy-pdf",
+    defaults: new
+    {
+        controller = "Pdf",
+        action = "ViewPolicyPdf"
+    }
+);
+
             app.MapControllerRoute(
   name: "blogs-inside",
   pattern: "blogs/{title?}",
