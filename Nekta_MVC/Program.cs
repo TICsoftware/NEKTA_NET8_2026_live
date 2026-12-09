@@ -78,14 +78,20 @@ builder.Services.AddHttpClient();
 // Kestrel limit
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.Limits.MaxRequestBodySize = 1073741824;
+    options.Limits.MaxRequestBodySize = 524288000;//500MB
     options.AddServerHeader = false;
 });
 
 // Multipart/form-data limit (file uploads)
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
 {
-    options.MultipartBodyLengthLimit = 52428800; // 50 MB
+    options.MultipartBodyLengthLimit = 524288000; // 500MB
+});
+
+// Multipart/form-data limit (file uploads)
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = 524288000; // 500 MB
     options.ValueLengthLimit = int.MaxValue;
     options.MultipartHeadersLengthLimit = int.MaxValue;
 
@@ -246,6 +252,29 @@ app.Use(async (context, next) =>
     context.Response.Headers.Remove("X-Powered-By");
     context.Response.Headers.Remove("X-AspNetMvc-Version");
     context.Response.Headers.Remove("X-AspNet-Version");
+
+    context.Response.OnStarting(() =>
+    {
+        if (context.Response.Headers.TryGetValue("Set-Cookie", out var cookies))
+        {
+            var filteredCookies = cookies
+                .Where(cookie => !cookie.StartsWith(
+                    ".AspNetCore.Mvc.CookieTempDataProvider=",
+                    StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+
+            context.Response.Headers.Remove("Set-Cookie");
+
+            foreach (var cookie in filteredCookies)
+            {
+                context.Response.Headers.Append("Set-Cookie", cookie);
+            }
+        }
+
+        return Task.CompletedTask;
+    });
+
+
 
     await next();
 });

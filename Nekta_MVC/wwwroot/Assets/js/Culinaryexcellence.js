@@ -14,7 +14,9 @@ window.addEventListener('load', () => {
     const travel = window.matchMedia('(max-width: 767px)').matches ? 28 : 72;
 
     gsap.set(backPhoto, { opacity: 0, x: -travel });
-    gsap.set(frontPhoto, { opacity: 0, x: travel, yPercent: -50 });
+    // Vertical position comes from CSS only; animating it here double-shifted
+    // the photo upward on laptops.
+    gsap.set(frontPhoto, { opacity: 0, x: travel });
 
     const tl = gsap.timeline({
       scrollTrigger: {
@@ -34,7 +36,6 @@ window.addEventListener('load', () => {
       .to(frontPhoto, {
         opacity: 1,
         x: 0,
-        yPercent: -50,
         duration: 1.1,
         ease: 'power3.out'
       }, '<0.12');

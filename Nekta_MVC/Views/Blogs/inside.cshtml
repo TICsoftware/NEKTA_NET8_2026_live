@@ -22,7 +22,7 @@
         <meta property="og:site_name" content="Nekta" />
         <meta property="og:title" content="@Model.Content.ContTitle" />
         <meta property="og:description" content="@Model.Content.cont_metadesc" />
-        <meta property="og:url" content="@Model.Content.CanonicalUrl" />
+        <meta property="og:url" content="@Model.Content.CanonicalUrl.ToLower()" />
         <meta property="og:image" content="@Model.Content.cont_meta_image" />
 
         <meta itemprop="name" content="Nekta" />
@@ -34,7 +34,7 @@
         <meta property="og:title" content="@Model.Content.ContTitle" />
         <meta property="og:description" content="@Model.Content.cont_metadesc" />
         <meta property="og:image" content="@Model.Content.cont_meta_image" />
-         <meta property="og:url" content="@Model.Content.CanonicalUrl" />
+         <meta property="og:url" content="@Model.Content.CanonicalUrl.ToLower()" />
 
         <link rel="canonical" href="@Model.Content.CanonicalUrl" />
     }
@@ -51,9 +51,9 @@
         <div class="container blog-detail-container">
 
             <div class="section-title-outer text-center max-w-5xl mx-auto">
-                <h2 class="title-section text text-h2" data-leaf-target letters-slide-down text-split>
+                <h1 class="title-section text text-h2" data-leaf-target letters-slide-down text-split>
                     @Model.Content.ContTitle<span class="text-letters-slide"></span>
-                </h2>
+                </h1>
             </div>
 
             <div class="blog-detail-meta">
