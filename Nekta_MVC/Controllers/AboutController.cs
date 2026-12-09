@@ -78,7 +78,7 @@ public class AboutController : Controller
         }
         catch (Exception ex)
         {
-            FileLogger.LogError("/About_Cop :", ex);
+            FileLogger.LogError("/About_us/Company_Information :", ex);
             return View(new AboutModel());
         }
         finally
