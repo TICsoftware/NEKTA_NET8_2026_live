@@ -56,3 +56,21 @@
 @media (max-width: 430px){
 .info-card-title__accent {display: block;}
 }
+
+/* 125% */
+@media screen and (min-width: 1025px) and (-webkit-min-device-pixel-ratio:1.25),screen and (min-width:1025px) and (min-resolution:120dpi) {
+    .info-card-leaf {
+    right: 5%;
+    top: 8%;
+
+    width: 5vw;
+}
+}
+/* 150% */
+  @media screen and (min-width: 1025px) and (-webkit-min-device-pixel-ratio:1.5),screen and (min-width:1025px) and (min-resolution:144dpi) {
+.info-card-leaf {
+    right: 5%;
+    top: 8%;
+    width: 5vw;
+}
+  }

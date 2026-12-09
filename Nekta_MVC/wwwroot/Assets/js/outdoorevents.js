@@ -16,8 +16,9 @@ window.addEventListener('load', () => {
   });
   gsap.set(frontPhoto, {
     opacity: 0,
-    x: window.matchMedia('(max-width: 767px)').matches ? 28 : 72,
-    yPercent: -50
+    // Vertical position comes from CSS only; animating it here double-shifted
+    // the photo upward on laptops.
+    x: window.matchMedia('(max-width: 767px)').matches ? 28 : 72
   });
 
   const tl = gsap.timeline({
@@ -38,7 +39,6 @@ window.addEventListener('load', () => {
     .to(frontPhoto, {
       opacity: 1,
       x: 0,
-      yPercent: -50,
       duration: 1.1,
       ease: 'power3.out'
     }, '<0.12');
