@@ -85,6 +85,12 @@ builder.WebHost.ConfigureKestrel(options =>
 // Multipart/form-data limit (file uploads)
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
 {
+    options.MultipartBodyLengthLimit = 1073741824; // 1 GB
+});
+
+// Multipart/form-data limit (file uploads)
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+{
     options.MultipartBodyLengthLimit = 52428800; // 50 MB
     options.ValueLengthLimit = int.MaxValue;
     options.MultipartHeadersLengthLimit = int.MaxValue;
