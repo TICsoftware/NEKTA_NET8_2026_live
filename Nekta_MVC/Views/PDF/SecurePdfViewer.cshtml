@@ -1,0 +1,66 @@
+
+@model string
+
+@{
+    Layout = null;
+
+    var pdfUrl = Url.Content("~" + Model);
+    var nonce = Context.Items["CSPNonce"]?.ToString();
+
+    var pdfJsUrl = Url.Content("~/Assets/js/pdf.min.js");
+    var workerUrl = Url.Content("~/Assets/js/pdf.worker.min.js");
+    var viewerJsUrl = Url.Content("~/Assets/js/secure-pdf-viewer.js");
+    var cssUrl = Url.Content("~/Assets/css/secure-pdf-viewer.css");
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Secure PDF Viewer</title>
+
+    <link rel="stylesheet" href="@cssUrl" />
+
+    <!-- PDF.js -->
+    <script nonce="@nonce" src="@pdfJsUrl"></script>
+
+    <!-- PDF Viewer JS -->
+    <script nonce="@nonce" defer src="@viewerJsUrl"></script>
+
+</head>
+
+<body>
+
+    <div class="pdf-toolbar">
+
+        <button type="button" id="zoomOut" title="Zoom Out">
+            −
+        </button>
+
+        <span id="zoom">100%</span>
+
+        <button type="button" id="zoomIn" title="Zoom In">
+            +
+        </button>
+
+    </div>
+
+    <div id="viewerContainer">
+
+        <div class="pdf-loading">
+            Loading PDF...
+        </div>
+
+    </div>
+
+    <!-- PDF Configuration -->
+    <input type="hidden" id="pdfUrl" value="@pdfUrl" />
+
+    <input type="hidden" id="pdfWorkerUrl" value="@workerUrl" />
+
+</body>
+</html>
