@@ -92,7 +92,7 @@ namespace Nekta_BusinessLogic.BAL
                 page_schema = row.Table.Columns.Contains("page_schema")
                     ? row.Field<string>("page_schema") ?? ""
                     : "",
-                CanonicalUrl = Config_Application_Website.GetMetaUrl(baseurl, canUrl),
+                CanonicalUrl = Config_Application_Website.GetMetaUrl(baseurl, canUrl.ToString().ToLower()),
                 cont_meta_image = Config_Application_Website.GetMetaUrl(baseurl, Image)
             };
         }

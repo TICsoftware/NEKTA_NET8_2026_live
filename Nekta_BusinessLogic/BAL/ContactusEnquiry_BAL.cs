@@ -184,26 +184,26 @@ namespace Nekta_BusinessLogic.BAL
 
                 + "<tr>"
                 + "<td><strong>Full Name</strong></td>"
-                + "<td>" + obj.FullName + "</td>"
+                + "<td>" + CryptoEngine.Decrypt(obj.FullName) + "</td>"
                 + "</tr>"
 
                 + (!string.IsNullOrWhiteSpace(obj.Designation)
-                    ? "<tr><td><strong>Designation</strong></td><td>" + obj.Designation + "</td></tr>"
+                    ? "<tr><td><strong>Designation</strong></td><td>" + CryptoEngine.Decrypt(obj.Designation) + "</td></tr>"
                     : "")
 
                 + "<tr>"
                 + "<td><strong>Organisation</strong></td>"
-                + "<td>" + obj.Organisation + "</td>"
+                + "<td>" + CryptoEngine.Decrypt(obj.Organisation) + "</td>"
                 + "</tr>"
 
                 + "<tr>"
                 + "<td><strong>Email</strong></td>"
-                + "<td>" + obj.Email + "</td>"
+                + "<td>" + CryptoEngine.Decrypt(obj.Email) + "</td>"
                 + "</tr>"
 
                 + "<tr>"
                 + "<td><strong>Phone</strong></td>"
-                + "<td>" + obj.Phone + "</td>"
+                + "<td>" + CryptoEngine.Decrypt(obj.Phone) + "</td>"
                 + "</tr>"
 
                 + "<tr>"
@@ -217,7 +217,7 @@ namespace Nekta_BusinessLogic.BAL
                 + "</tr>"
 
                 + (!string.IsNullOrWhiteSpace(obj.Query)
-                    ? "<tr><td><strong>Message</strong></td><td>" + obj.Query + "</td></tr>"
+                    ? "<tr><td><strong>Message</strong></td><td>" + CryptoEngine.Decrypt(obj.Query) + "</td></tr>"
                     : "")
 
 
@@ -243,22 +243,22 @@ namespace Nekta_BusinessLogic.BAL
 
                 "<tr>" +
                 "<td><strong>Full Name</strong></td>" +
-                "<td>" + obj.FullName + "</td>" +
+                "<td>" + CryptoEngine.Decrypt(obj.FullName) + "</td>" +
                 "</tr>" +
 
                 "<tr>" +
                 "<td><strong>Organisation</strong></td>" +
-                "<td>" + obj.Organisation + "</td>" +
+                "<td>" + CryptoEngine.Decrypt(obj.Organisation) + "</td>" +
                 "</tr>" +
 
                 "<tr>" +
                 "<td><strong>Email</strong></td>" +
-                "<td>" + obj.Email + "</td>" +
+                "<td>" + CryptoEngine.Decrypt(obj.Email) + "</td>" +
                 "</tr>" +
 
                 "<tr>" +
                 "<td><strong>Phone</strong></td>" +
-                "<td>" + obj.Phone + "</td>" +
+                "<td>" + CryptoEngine.Decrypt(obj.Phone) + "</td>" +
                 "</tr>" +
 
                 "<tr>" +
@@ -267,7 +267,7 @@ namespace Nekta_BusinessLogic.BAL
                 "</tr>" +
 
                 (!string.IsNullOrWhiteSpace(obj.Query)
-                    ? "<tr><td><strong>Message</strong></td><td>" + obj.Query + "</td></tr>"
+                    ? "<tr><td><strong>Message</strong></td><td>" + CryptoEngine.Decrypt(obj.Query) + "</td></tr>"
                     : "") +
 
                 "</tbody>" +

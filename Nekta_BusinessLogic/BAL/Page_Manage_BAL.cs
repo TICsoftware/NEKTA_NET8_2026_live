@@ -60,7 +60,7 @@ namespace Nekta_BusinessLogic.BAL
                         : "",
                     Hmpg_thumbnail = row.Field<string>("Hmpg_thumbnail") ?? "",
                     Hmpg_thumbnail_alt_text = row.Field<string>("Hmpg_thumbnail_alt_text") ?? "",
-                    CanonicalUrl = Config_Application_Website.GetMetaUrl(baseurl, canUrl),
+                    CanonicalUrl = Config_Application_Website.GetMetaUrl(baseurl, canUrl.ToString().ToLower()),
                     cont_meta_image = Config_Application_Website.GetMetaUrl(baseurl, Image)
                 };
 

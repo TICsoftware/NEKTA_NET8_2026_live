@@ -1,8 +1,9 @@
+@using Core_project_BusinessLogic
 @using Nekta_MVC.Helpers
 @model Nekta_BusinessLogic.Entity.AboutModel
 @{
     ViewData["Title"] = "Company Information";
-       Layout = "~/Views/Shared/_Layout.cshtml";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 @section head {
@@ -22,7 +23,7 @@
     <meta property="og:site_name" content="Nekta" />
     <meta property="og:title" content="@Model.Content.ContTitle" />
     <meta property="og:description" content="@Model.Content.cont_metadesc" />
-         <meta property="og:url" content="@Model.Content.CanonicalUrl" />
+         <meta property="og:url" content="@Model.Content.CanonicalUrl.ToLower()" />
     <meta property="og:image" content="@Model.Content.cont_meta_image" />
 
     <meta itemprop="name" content="Nekta" />
@@ -35,7 +36,7 @@
     <meta property="og:title" content="@Model.Content.ContTitle" />
     <meta property="og:description" content="@Model.Content.cont_metadesc" />
     <meta property="og:image" content="@Model.Content.cont_meta_image" />
-         <meta property="og:url" content="@Model.Content.CanonicalUrl" />
+         <meta property="og:url" content="@Model.Content.CanonicalUrl.ToLower()" />
 
     <link rel="canonical" href="@Model.Content.CanonicalUrl" />
 }
@@ -50,7 +51,8 @@
         <div class="innerbanner-overlay absolute inset-0 z-10"></div>
 
         <!-- Banner -->
-        <div class="rounded-bottom-lr overflow-hidden h-170 rounded-bl-xl rounded-br-xl relative innerbanner-image-wrapper">
+        <div
+            class="rounded-bottom-lr overflow-hidden h-170 rounded-bl-xl rounded-br-xl relative innerbanner-image-wrapper">
 
             <!-- Parallax Image -->
             <picture>
@@ -62,8 +64,8 @@
 
                 <!-- Mobile -->
                 <img src="@Model.Content.MobileMastheadImage" alt="@Model.Content.Masthead_image_Alt_text"
-                    class="innerbanner-image absolute left-0 top-0 w-full h-full object-cover" loading="eager"
-                    fetchpriority="high">
+                     class="innerbanner-image absolute left-0 top-0 w-full h-full object-cover" loading="eager"
+                     fetchpriority="high">
             </picture>
 
         </div>
@@ -99,7 +101,7 @@
 <section class="company-details-section relative section-spacing overflow-hidden">
     <!-- Background Image -->
     <img src="/Assets/images/company_info/bg_image.webp" alt=""
-        class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" loading="lazy">
+         class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" loading="lazy">
     <!-- Overlay to soften bg under cards -->
     <div class="absolute inset-0 bg-cream/90"></div>
     <div class="container relative z-10">
@@ -108,13 +110,13 @@
 
         <div class="text-center mb-10 md:mb-14 into-section-wrapper into-section-center-wrapper">
          
-                @Html.Raw(Model.Content.ContIntro)
+            @Html.Raw(Model.Content.ContIntro)
            
         </div>
 
-<div class="grid lg:grid-cols-2 gap-6 md:gap-8 items-start">
-        @foreach (var item in Model.Company_Details_List.Where(x => x.IsBlock == 0))
-        {
+        <div class="grid lg:grid-cols-2 gap-6 md:gap-8 items-start">
+            @foreach (var item in Model.Company_Details_List.Where(x => x.IsBlock == 0))
+            {
             
                 <!-- LEFT: Company Details Card -->
                 <div class="info-card relative">
@@ -124,74 +126,98 @@
                             !string.IsNullOrWhiteSpace(item.DisplayTitle)
                             ? item.DisplayTitle.CleanParagraphTags()
                             : item.Title)
-                       </h2>
+                        </h2>
                     </div>
 
 
-                @Html.Raw(item.Intro)
+                    @Html.Raw(item.Intro)
 
 
-                <!-- Decorative leaf -->
-                <img src="/Assets/images/company_info/green_leaf.svg" alt=""
-                    class="info-card-leaf absolute pointer-events-none select-none">
-            </div>
+                    <!-- Decorative leaf -->
+                    <img src="/Assets/images/company_info/green_leaf.svg" alt=""
+                         class="info-card-leaf absolute pointer-events-none select-none">
+                </div>
 
-        }
+            }
 
             <!-- RIGHT: Policies + Annual Return -->
             <div class="flex flex-col gap-6 md:gap-8">
                 <!-- Policies Card -->
                 <div class="info-card">
-                @foreach (var item in Model.Policies_List.Where(x => x.IsBlock == 0))
-                {
-                    <div class="section-title-outer mx-auto max-w-5xl">
-                        <h2 class="title-section text-h2 info-card-title info-card-title--italic" data-leaf-target
-                            letters-slide-down text-split>
-                            @Html.Raw(
-                            !string.IsNullOrWhiteSpace(item.DisplayTitle)
-                            ? item.DisplayTitle.CleanParagraphTags()
-                            : item.Title)
-                        </h2>
-                    </div>
-                }
-
-
-                <ul class="policy-list">
-                    @foreach (var item in Model.Policies_List.Where(x => x.IsBlock == 1))
+                    @foreach (var item in Model.Policies_List.Where(x => x.IsBlock == 0))
                     {
-                        <li class="policy-item">
-                            <a href="@item.MediafilePath" target="_blank" rel="noopener"
-                                class="policy-link" download>
-                                <span class="policy-icon">
-                                    <img src="/Assets/images/company_info/pdf.svg" alt="Document Icon" class="icon-sm">
-                                </span>
-                                <p>@item.Title</p>
-                            </a>
-                        </li>
+                        <div class="section-title-outer mx-auto max-w-5xl">
+                            <h2 class="title-section text-h2 info-card-title info-card-title--italic" data-leaf-target
+                                letters-slide-down text-split>
+                                @Html.Raw(
+                                !string.IsNullOrWhiteSpace(item.DisplayTitle)
+                                ? item.DisplayTitle.CleanParagraphTags()
+                                : item.Title)
+                            </h2>
+                        </div>
                     }
-                </ul>
+
+
+                    <ul class="policy-list">
+                        @foreach (var item in Model.Policies_List.Where(x => x.IsBlock == 1))
+                        {
+                            <li class="policy-item">
+                                <a href="@item.MediafilePath" target="_blank" rel="noopener" class="policy-link" download>
+                                    <span class="policy-icon">
+                                        <img src="/Assets/images/company_info/pdf.svg" alt="Document Icon" class="icon-sm">
+                                    </span>
+                                    <p>@item.Title</p>
+                                </a>
+                            </li>
+                        }
+
+                       
+
+                    </ul>
                 </div>
                 <!-- Annual Return Card -->
-                @foreach (var item in Model.AnnualReturn_List)
+                @* @foreach (var item in Model.AnnualReturn_List)
                 {
                     <a href="@item.MediafilePath" target="_blank" rel="noopener"
-                        class="info-card annual-return-card flex items-center gap-3">
+                       class="info-card annual-return-card flex items-center gap-3">
                         <span class="policy-icon"><img src="/Assets/images/company_info/pdf.svg" alt="Document Icon"
-                                class="icon-md"></span>
+                                                           class="icon-md"></span>
+                            <h3 class="info-card-title text-h3">
+                                @Html.Raw(
+                                    !string.IsNullOrWhiteSpace(item.HmpgIntro)
+                                    ? item.HmpgIntro.CleanParagraphTags()
+                                    : item.Title)
+                            </h3>
+                        </a>
+                    } *@
+
+               
+                @foreach (var item in Model.AnnualReturn_List)
+                {
+                    <a href="@Url.Action("ViewPolicyPdf", "Pdf",
+                                new { filePath = CryptoEngine.Encrypt(item.MediafilePath) })" target="_blank" rel="noopener"
+                       class="info-card annual-return-card flex items-center gap-3">
+
+                        <span class="policy-icon">
+                            <img src="/Assets/images/company_info/pdf.svg" alt="Document Icon" class="icon-md">
+                        </span>
+
                         <h3 class="info-card-title text-h3">
                             @Html.Raw(
                                 !string.IsNullOrWhiteSpace(item.HmpgIntro)
                                 ? item.HmpgIntro.CleanParagraphTags()
                                 : item.Title)
                         </h3>
+
                     </a>
                 }
+
             </div>
         </div>
-</div>
+    </div>
 </section>
 
 
 @section Scripts {
-        <script src="~/Assets/js/inner-banner-script.js"></script>
-    }
+    <script src="~/Assets/js/inner-banner-script.js"></script>
+}

@@ -47,7 +47,7 @@ namespace Nekta_BusinessLogic.BAL
                 Hmpg_thumbnail = row.Field<string>("Hmpg_thumbnail") ?? "",
                 Hmpg_thumbnail_alt_text = row.Field<string>("Hmpg_thumbnail_alt_text") ?? "",
                 Masthead_image_Alt_text = row.Field<string>("Masthead_alt_text") ?? "",
-                CanonicalUrl = Config_Application_Website.GetMetaUrl(baseurl, canUrl),
+                CanonicalUrl = Config_Application_Website.GetMetaUrl(baseurl, canUrl.ToString().ToLower()),
                 cont_meta_image = Config_Application_Website.GetMetaUrl(baseurl, image),
                 cont_external_url = row.Field<string>("cont_external_url") ?? "",
                 cont_displaydate = row.Table.Columns.Contains("cont_displaydate")
