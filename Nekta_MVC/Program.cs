@@ -233,7 +233,8 @@ app.Use(async (context, next) =>
 {
     context.Response.Headers["Vary"] = "Accept-Encoding";
     context.Response.Headers["Access-Control-Allow-Headers"] = "Origin, Content-Type, Accept";
-    context.Response.Headers["X-XSS-Protection"] = "1; mode=block";
+   
+    // context.Response.Headers["X-XSS-Protection"] = "1; mode=block";
     context.Response.Headers["X-Frame-Options"] = "SAMEORIGIN";
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
@@ -245,14 +246,19 @@ app.Use(async (context, next) =>
     context.Response.Headers["Pragma"] = "no-cache";
     context.Response.Headers["Expires"] = "0";
 
-    context.Response.Headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
-
+    context.Response.Headers["Strict-Transport-Security"] = "max-age=63072000;  includeSubDomains; preload";
+   // Cross-Origin Security Headers - VAPT
+        context.Response.Headers["Cross-Origin-Opener-Policy"] = "same-origin";
+        context.Response.Headers["Cross-Origin-Resource-Policy"] = "same-site";
+        context.Response.Headers["Cross-Origin-Embedder-Policy"] = "require-corp";
     // Remove unwanted headers
     context.Response.Headers.Remove("Server");
     context.Response.Headers.Remove("X-Powered-By");
     context.Response.Headers.Remove("X-AspNetMvc-Version");
     context.Response.Headers.Remove("X-AspNet-Version");
-
+ // Remove deprecated XSS protection header
+ context.Response.Headers.Remove("X-XSS-Protection");
+ 
     context.Response.OnStarting(() =>
     {
         if (context.Response.Headers.TryGetValue("Set-Cookie", out var cookies))

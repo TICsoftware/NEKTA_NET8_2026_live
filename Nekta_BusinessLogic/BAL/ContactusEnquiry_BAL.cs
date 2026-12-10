@@ -184,40 +184,40 @@ namespace Nekta_BusinessLogic.BAL
 
                 + "<tr>"
                 + "<td><strong>Full Name</strong></td>"
-                + "<td>" + CryptoEngine.Decrypt(obj.FullName) + "</td>"
+                + "<td>" + Encode(CryptoEngine.Decrypt(obj.FullName)) + "</td>"
                 + "</tr>"
 
                 + (!string.IsNullOrWhiteSpace(obj.Designation)
-                    ? "<tr><td><strong>Designation</strong></td><td>" + CryptoEngine.Decrypt(obj.Designation) + "</td></tr>"
+                    ? "<tr><td><strong>Designation</strong></td><td>" + Encode(CryptoEngine.Decrypt(obj.Designation)) + "</td></tr>"
                     : "")
 
                 + "<tr>"
                 + "<td><strong>Organisation</strong></td>"
-                + "<td>" + CryptoEngine.Decrypt(obj.Organisation) + "</td>"
+                + "<td>" + Encode(CryptoEngine.Decrypt(obj.Organisation)) + "</td>"
                 + "</tr>"
 
                 + "<tr>"
                 + "<td><strong>Email</strong></td>"
-                + "<td>" + CryptoEngine.Decrypt(obj.Email) + "</td>"
+                + "<td>" + Encode(CryptoEngine.Decrypt(obj.Email)) + "</td>"
                 + "</tr>"
 
                 + "<tr>"
                 + "<td><strong>Phone</strong></td>"
-                + "<td>" + CryptoEngine.Decrypt(obj.Phone) + "</td>"
+                + "<td>" + Encode(CryptoEngine.Decrypt(obj.Phone)) + "</td>"
                 + "</tr>"
 
                 + "<tr>"
                 + "<td><strong>City</strong></td>"
-                + "<td>" + obj.City + "</td>"
+                + "<td>" + Encode(obj.City) + "</td>"
                 + "</tr>"
 
                 + "<tr>"
                 + "<td><strong>Area of Interest</strong></td>"
-                + "<td>" + obj.Interest + "</td>"
+                + "<td>" + Encode(obj.Interest) + "</td>"
                 + "</tr>"
 
                 + (!string.IsNullOrWhiteSpace(obj.Query)
-                    ? "<tr><td><strong>Message</strong></td><td>" + CryptoEngine.Decrypt(obj.Query) + "</td></tr>"
+                    ? "<tr><td><strong>Message</strong></td><td>" + Encode(CryptoEngine.Decrypt(obj.Query)) + "</td></tr>"
                     : "")
 
 
@@ -243,31 +243,31 @@ namespace Nekta_BusinessLogic.BAL
 
                 "<tr>" +
                 "<td><strong>Full Name</strong></td>" +
-                "<td>" + CryptoEngine.Decrypt(obj.FullName) + "</td>" +
+                "<td>" + Encode(CryptoEngine.Decrypt(obj.FullName)) + "</td>" +
                 "</tr>" +
 
                 "<tr>" +
                 "<td><strong>Organisation</strong></td>" +
-                "<td>" + CryptoEngine.Decrypt(obj.Organisation) + "</td>" +
+                "<td>" + Encode(CryptoEngine.Decrypt(obj.Organisation)) + "</td>" +
                 "</tr>" +
 
                 "<tr>" +
                 "<td><strong>Email</strong></td>" +
-                "<td>" + CryptoEngine.Decrypt(obj.Email) + "</td>" +
+                "<td>" + Encode(CryptoEngine.Decrypt(obj.Email)) + "</td>" +
                 "</tr>" +
 
                 "<tr>" +
                 "<td><strong>Phone</strong></td>" +
-                "<td>" + CryptoEngine.Decrypt(obj.Phone) + "</td>" +
+                "<td>" + Encode(CryptoEngine.Decrypt(obj.Phone)) + "</td>" +
                 "</tr>" +
 
                 "<tr>" +
                 "<td><strong>Area of Interest</strong></td>" +
-                "<td>" + obj.Interest + "</td>" +
+                "<td>" + Encode(obj.Interest) + "</td>" +
                 "</tr>" +
 
                 (!string.IsNullOrWhiteSpace(obj.Query)
-                    ? "<tr><td><strong>Message</strong></td><td>" + CryptoEngine.Decrypt(obj.Query) + "</td></tr>"
+                    ? "<tr><td><strong>Message</strong></td><td>" + Encode(CryptoEngine.Decrypt(obj.Query)) + "</td></tr>"
                     : "") +
 
                 "</tbody>" +
@@ -279,6 +279,9 @@ namespace Nekta_BusinessLogic.BAL
 
             return bodyhtmlcontent;
         }
+
+        private static string Encode(string? value)
+            => WebUtility.HtmlEncode(value ?? string.Empty);
 
 
         public List<CityMaster> GetCityList_BAL()

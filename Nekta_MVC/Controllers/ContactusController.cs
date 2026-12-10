@@ -55,13 +55,11 @@ public class ContactusController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SubmitEnquiry(ContactUsEnquiryModel model)
     {
+        NormalizeContactEnquiry(model);
+
         if (!ModelState.IsValid)
         {
-            return Json(new
-            {
-                status = false,
-                message = "Please correct the highlighted fields and try again."
-            });
+            return InvalidEnquiryResponse();
         }
 
         if (!await IsCaptchaValidAsync())
@@ -81,12 +79,12 @@ public class ContactusController : Controller
                 Designation = CryptoEngine.Encrypt(model.Designation),
                 Organisation = CryptoEngine.Encrypt(model.Organisation),
                 Email = CryptoEngine.Encrypt(model.Email),
-                Phone = CryptoEngine.Encrypt(model.Phone),
+                Phone = CryptoEngine.Encrypt(string.IsNullOrWhiteSpace(model.Phone) ? string.Empty : model.Phone),
                 CityId = Convert.ToInt32(model.City),
                 City = model.CityName ?? "",
                 InterestId = Convert.ToInt32(model.Interest),
                 Interest = model.InterestName ?? "",
-                Query = CryptoEngine.Encrypt(model.Message),
+                Query = CryptoEngine.Encrypt(string.IsNullOrWhiteSpace(model.Message) ? string.Empty : model.Message),
                 Consent = model.Consent,
                 IPAddress = GetClientIpAddress()
             };
@@ -133,7 +131,7 @@ public class ContactusController : Controller
                     return Json(new
                     {
                         status = false,
-                        message = result
+                        message = "Unable to submit your enquiry. Please try again."
                     });
             }
         }
@@ -160,13 +158,11 @@ public class ContactusController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SubmitSalesEnquiry(SalesEnquiryModel model)
     {
+        NormalizeSalesEnquiry(model);
+
         if (!ModelState.IsValid)
         {
-            return Json(new
-            {
-                status = false,
-                message = "Please correct the highlighted fields and try again."
-            });
+            return InvalidEnquiryResponse();
         }
 
         if (!await IsCaptchaValidAsync())
@@ -185,9 +181,9 @@ public class ContactusController : Controller
                 FullName = CryptoEngine.Encrypt(model.FullName),
                 Organisation = CryptoEngine.Encrypt(model.Organisation),
                 Email = CryptoEngine.Encrypt(model.Email),
-                Phone = CryptoEngine.Encrypt(model.Phone),
+                Phone = CryptoEngine.Encrypt(string.IsNullOrWhiteSpace(model.Phone) ? string.Empty : model.Phone),
                 InterestId = Convert.ToInt32(model.Interest),
-                Query = CryptoEngine.Encrypt(model.Message),
+                Query = CryptoEngine.Encrypt(string.IsNullOrWhiteSpace(model.Message) ? string.Empty : model.Message),
                 IPAddress = GetClientIpAddress()
             };
 
@@ -217,7 +213,7 @@ public class ContactusController : Controller
                     return Json(new
                     {
                         status = false,
-                        message = result
+                        message = "Unable to submit your enquiry. Please try again."
                     });
             }
         }
@@ -233,10 +229,54 @@ public class ContactusController : Controller
         }
     }
 
+    private void NormalizeContactEnquiry(ContactUsEnquiryModel model)
+    {
+        model.FullName = TrimOrNull(model.FullName);
+        model.Designation = TrimOrNull(model.Designation);
+        model.Organisation = TrimOrNull(model.Organisation);
+        model.Email = TrimOrNull(model.Email)?.ToLowerInvariant();
+        model.Phone = TrimOrNull(model.Phone);
+        model.City = TrimOrNull(model.City);
+        model.CityName = TrimOrNull(model.CityName);
+        model.Interest = TrimOrNull(model.Interest);
+        model.InterestName = TrimOrNull(model.InterestName);
+        model.Message = TrimOrNull(model.Message);
 
+        ModelState.Clear();
+        TryValidateModel(model);
+    }
 
+    private void NormalizeSalesEnquiry(SalesEnquiryModel model)
+    {
+        model.FullName = TrimOrNull(model.FullName);
+        model.Organisation = TrimOrNull(model.Organisation);
+        model.Email = TrimOrNull(model.Email)?.ToLowerInvariant();
+        model.Phone = TrimOrNull(model.Phone);
+        model.Interest = TrimOrNull(model.Interest);
+        model.Message = TrimOrNull(model.Message);
 
+        ModelState.Clear();
+        TryValidateModel(model);
+    }
 
+    private static string? TrimOrNull(string? value)
+        => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private JsonResult InvalidEnquiryResponse()
+    {
+        var errors = ModelState
+            .Where(x => x.Value?.Errors.Count > 0)
+            .ToDictionary(
+                x => x.Key,
+                x => x.Value!.Errors.Select(e => e.ErrorMessage).FirstOrDefault() ?? "Invalid input.");
+
+        return Json(new
+        {
+            status = false,
+            message = "Please correct the highlighted fields and try again.",
+            errors
+        });
+    }
 
     private string GetClientIpAddress()
     {
