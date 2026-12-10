@@ -17,7 +17,7 @@
 }
 
 <form id="homeContactForm" class="enquiry-form" asp-controller="Contactus" asp-action="SubmitSalesEnquiry" method="post"
-    novalidate>
+      novalidate>
     <div class="form-field">
         <label asp-for="FullName">Full Name</label>
         <input asp-for="FullName" type="text" placeholder="Enter Full Name" autocomplete="name" />
@@ -43,8 +43,7 @@
     </div>
     <div class="form-field">
         <label asp-for="Email">Email Address</label>
-        <input asp-for="Email" type="email" placeholder="Enter Email Address" autocomplete="email"
-          />
+        <input asp-for="Email" type="email" placeholder="Enter Email Address" autocomplete="email" />
         <span asp-validation-for="Email" class="field-error"></span>
     </div>
     <div class="form-field">
@@ -59,13 +58,13 @@
     </div>
 
     
-  <div class="form-field">
-                        <div id="homeRecaptcha" class="g-recaptcha" data-sitekey="@captchaPublicKey" data-theme="dark"></div>
-                          <div class="text-sm italic">
+    <div class="form-field">
+        <div id="homeRecaptcha" class="g-recaptcha" data-sitekey="@captchaPublicKey" data-theme="dark"></div>
+        <div class="text-sm italic">
             (Cannot view the captcha? Please make sure Google and its services are enabled on your system.)
         </div>
-                        <span id="captchaError" class="field-error"></span>
-                    </div>
+        <span id="captchaError" class="field-error"></span>
+    </div>
     <button type="submit" class="common-btn modal-submit btn-slide-fill">
         <span>Send Enquiry</span>
         <span aria-hidden="true">&rarr;</span>

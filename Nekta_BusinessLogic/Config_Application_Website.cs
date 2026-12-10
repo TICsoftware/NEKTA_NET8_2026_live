@@ -105,15 +105,16 @@ namespace Nekta_BusinessLogic
             var mediaFile = row["MediafilePath"]?.ToString();
             var pageTarget = row["pageurl"]?.ToString();
 
-            if (!string.IsNullOrWhiteSpace(externalUrl) ||
-                !string.IsNullOrWhiteSpace(mediaFile))
+            if (!string.IsNullOrWhiteSpace(externalUrl) || !string.IsNullOrWhiteSpace(mediaFile))
             {
                 return "_blank";
             }
 
-            return string.Equals(pageTarget, "self", StringComparison.OrdinalIgnoreCase)
-                ? "_self"
-                : "_blank";
+            return "_self";
+
+            // return string.Equals(pageTarget, "self", StringComparison.OrdinalIgnoreCase)
+            //     ? "_self"
+            //     : "_blank";
         }
 
 

@@ -91,15 +91,21 @@ $(document).ready(function () {
 
         // Email
         let email = $form.find("#Email").val().trim();
+
+        const emailRegex = /^[a-zA-Z0-9._%+-]{2,}@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+
         if (email === "") {
-            $form.find('[data-valmsg-for="Email"]').text("Please enter your email address.");
+            $form.find('[data-valmsg-for="Email"]')
+                .text("Please enter your email address.");
             isValid = false;
-        } else {
-            const emailRegex = /^[a-zA-Z0-9._%+-]{2,}@(?:[a-zA-Z0-9-]{2,}\.)+[a-zA-Z]{2,}$/;
-            if (!emailRegex.test(email)) {
-                $form.find('[data-valmsg-for="Email"]').text("Please enter a valid email address (e.g. name@company.com).");
-                isValid = false;
-            }
+        }
+        else if (!emailRegex.test(email) || email.length > 254) {
+            $form.find('[data-valmsg-for="Email"]')
+                .text("Please enter a valid email address (e.g. name@company.com).");
+            isValid = false;
+        }
+        else {
+            $form.find('[data-valmsg-for="Email"]').text("");
         }
 
         // Phone
@@ -115,9 +121,9 @@ $(document).ready(function () {
             }
         }
 
-        var recaptchaResponse = getHomeCaptchaResponse();
+          var recaptchaResponse = (typeof grecaptcha !== "undefined") ? grecaptcha.getResponse() : "";
         if (!recaptchaResponse) {
-            $("#homeCaptchaError").text("Please complete the captcha.");
+            $("#captchaError").text("Please complete the captcha.");
             isValid = false;
         }
 
