@@ -118,5 +118,9 @@
 
     }
     
-
-    
+@media (min-width: 1480px) and (max-width: 1600px) {
+    .bc-catering-deco--fork {
+    left: -15vw !important;
+    top: 0vw;
+    width: auto;
+}}
