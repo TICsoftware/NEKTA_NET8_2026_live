@@ -127,15 +127,19 @@ $(document).ready(function () {
     
         // Email
         let email = $("#Email").val().trim();
+
+        const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+
         if (email === "") {
             $('[data-valmsg-for="Email"]').text("Please enter your work email.");
             isValid = false;
-        } else {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(email)) {
-                $('[data-valmsg-for="Email"]').text("Please enter a valid email address.");
-                isValid = false;
-            }
+        }
+        else if (!emailRegex.test(email) || email.length > 254) {
+            $('[data-valmsg-for="Email"]').text("Please enter a valid email address.");
+            isValid = false;
+        }
+        else {
+            $('[data-valmsg-for="Email"]').text("");
         }
     
         // Phone
