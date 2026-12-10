@@ -51,11 +51,9 @@ $(document).ready(function () {
                     $(".cu-field-error").text("");
                     $("#captchaError").text("");
 
-                    $("#contactMessage").html(
-                        `<div class="cu-form-alert cu-form-alert--success">
-                            ${response.message}
-                        </div>`
-                    );
+                    $("#contactMessage")
+                        .empty()
+                        .append($('<div class="cu-form-alert cu-form-alert--success"></div>').text(response.message || ""));
 
                     $('html, body').animate({
                         scrollTop: $("#contactMessage").offset().top - 100
@@ -67,11 +65,15 @@ $(document).ready(function () {
                         grecaptcha.reset();
                     }
 
-                    $("#contactMessage").html(
-                        `<div class="cu-form-alert cu-form-alert--error">
-                            ${response.message}
-                        </div>`
-                    );
+                    if (response.errors) {
+                        Object.keys(response.errors).forEach(function (key) {
+                            $('[data-valmsg-for="' + key + '"]').text(response.errors[key]);
+                        });
+                    }
+
+                    $("#contactMessage")
+                        .empty()
+                        .append($('<div class="cu-form-alert cu-form-alert--error"></div>').text(response.message || "Please correct the highlighted fields and try again."));
                 }
             },
             error: function () {
@@ -94,10 +96,16 @@ $(document).ready(function () {
 
 
 
+    function containsHtmlOrScript(value) {
+        if (!value) return false;
+        return /[<>`]|<\/?\s*\w+|javascript\s*:|vbscript\s*:|on\w+\s*=/i.test(value);
+    }
+
     function validateContactForm() {
 
         $(".cu-field-error").text("");
         $("#captchaError").text("");
+        $("#contactMessage").empty();
     
         let isValid = true;
     
@@ -106,55 +114,61 @@ $(document).ready(function () {
         if (fullName === "") {
             $('[data-valmsg-for="FullName"]').text("Please enter your full name.");
             isValid = false;
-        } else if (!/^[A-Za-z][A-Za-z\s.]*$/.test(fullName)) {
+        } else if (fullName.length < 2 || fullName.length > 100) {
+            $('[data-valmsg-for="FullName"]').text("Name must be between 2 and 100 characters.");
+            isValid = false;
+        } else if (!/^[A-Za-z][A-Za-z\s.]*$/.test(fullName) || containsHtmlOrScript(fullName)) {
             $('[data-valmsg-for="FullName"]').text("Only alphabets, spaces and '.' are allowed.");
             isValid = false;
         }
 
-         // Organisation
-         let designation = $("#Designation").val().trim();
-         if (designation === "") {
-             $('[data-valmsg-for="Designation"]').text("Please enter your designation name.");
-             isValid = false;
-         }
+        // Designation
+        let designation = $("#Designation").val().trim();
+        if (designation === "") {
+            $('[data-valmsg-for="Designation"]').text("Please enter your designation.");
+            isValid = false;
+        } else if (designation.length < 2 || designation.length > 100) {
+            $('[data-valmsg-for="Designation"]').text("Designation must be between 2 and 100 characters.");
+            isValid = false;
+        } else if (!/^[a-zA-Z0-9][a-zA-Z0-9\s.&'/()-]*$/.test(designation) || containsHtmlOrScript(designation)) {
+            $('[data-valmsg-for="Designation"]').text("Designation contains invalid characters.");
+            isValid = false;
+        }
     
         // Organisation
         let organisation = $("#Organisation").val().trim();
         if (organisation === "") {
             $('[data-valmsg-for="Organisation"]').text("Please enter your organisation name.");
             isValid = false;
+        } else if (organisation.length < 2 || organisation.length > 200) {
+            $('[data-valmsg-for="Organisation"]').text("Organisation name must be between 2 and 200 characters.");
+            isValid = false;
+        } else if (!/^[a-zA-Z0-9][a-zA-Z0-9\s.&,'()/+-]*$/.test(organisation) || containsHtmlOrScript(organisation)) {
+            $('[data-valmsg-for="Organisation"]').text("Organisation name contains invalid characters.");
+            isValid = false;
         }
     
         // Email
         let email = $("#Email").val().trim();
-
-        const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+        const emailRegex = /^[a-zA-Z0-9._%+-]{2,}@(?:[a-zA-Z0-9-]{2,}\.)+[a-zA-Z]{2,}$/;
 
         if (email === "") {
             $('[data-valmsg-for="Email"]').text("Please enter your work email.");
             isValid = false;
         }
-        else if (!emailRegex.test(email) || email.length > 254) {
+        else if (!emailRegex.test(email) || email.length > 150 || containsHtmlOrScript(email)) {
             $('[data-valmsg-for="Email"]').text("Please enter a valid email address.");
             isValid = false;
-        }
-        else {
-            $('[data-valmsg-for="Email"]').text("");
         }
     
         // Phone
         let phone = $("#Phone").val().trim();
-
-        if (phone != "") {
-            
-            // Remove spaces, hyphens, and parentheses
+        if (phone !== "") {
             let cleanPhone = phone.replace(/[\s()-]/g, "");
-        
-            // International format: + followed by 7-15 digits, or 7-15 digits without +
             const phoneRegex = /^\+?[1-9]\d{6,14}$/;
         
-            if (!phoneRegex.test(cleanPhone)) {
-                $('[data-valmsg-for="Phone"]').text("Please enter a valid international phone number.");
+            if (!phoneRegex.test(cleanPhone) || phone.length > 20 || containsHtmlOrScript(phone)) {
+                $('[data-valmsg-for="Phone"]').text("Please enter a valid contact number.");
                 isValid = false;
             }
         }
@@ -169,6 +183,18 @@ $(document).ready(function () {
         if ($("#Interest").val() === "") {
             $('[data-valmsg-for="Interest"]').text("Please select an area of interest.");
             isValid = false;
+        }
+
+        // Message - reject HTML/scripts even though optional
+        let message = $("#Message").val().trim();
+        if (message !== "") {
+            if (message.length > 1000) {
+                $('[data-valmsg-for="Message"]').text("Message cannot exceed 1000 characters.");
+                isValid = false;
+            } else if (containsHtmlOrScript(message)) {
+                $('[data-valmsg-for="Message"]').text("HTML or scripts are not allowed in the message.");
+                isValid = false;
+            }
         }
     
         // Consent

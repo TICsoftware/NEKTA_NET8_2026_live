@@ -29,15 +29,20 @@ $(document).ready(function () {
                     $form.find(".field-error").text("");
                     resetHomeCaptcha();
 
-                    $("#homeContactMessage").html(
-                        `<div class="modal-alert modal-alert--success">${response.message}</div>`
-                    );
+                    $("#homeContactMessage")
+                        .empty()
+                        .append($('<div class="modal-alert modal-alert--success"></div>').text(response.message || ""));
 
                 } else {
                     resetHomeCaptcha();
-                    $("#homeContactMessage").html(
-                        `<div class="modal-alert modal-alert--error">${response.message}</div>`
-                    );
+                    if (response.errors) {
+                        Object.keys(response.errors).forEach(function (key) {
+                            $form.find('[data-valmsg-for="' + key + '"]').text(response.errors[key]);
+                        });
+                    }
+                    $("#homeContactMessage")
+                        .empty()
+                        .append($('<div class="modal-alert modal-alert--error"></div>').text(response.message || "Please correct the highlighted fields and try again."));
                 }
             },
             error: function () {
@@ -55,11 +60,17 @@ $(document).ready(function () {
     });
 
 
+    function containsHtmlOrScript(value) {
+        if (!value) return false;
+        return /[<>`]|<\/?\s*\w+|javascript\s*:|vbscript\s*:|on\w+\s*=/i.test(value);
+    }
+
     function validateHomeContactForm() {
 
         var $form = $("#homeContactForm");
         $form.find(".field-error").text("");
-        $("#homeCaptchaError").text("");
+        $("#captchaError").text("");
+        $("#homeContactMessage").empty();
 
         let isValid = true;
 
@@ -68,20 +79,26 @@ $(document).ready(function () {
         if (fullName === "") {
             $form.find('[data-valmsg-for="FullName"]').text("Please enter your full name.");
             isValid = false;
-        } else if (!/^[A-Za-z][A-Za-z\s.]*$/.test(fullName)) {
+        } else if (fullName.length < 2 || fullName.length > 100) {
+            $form.find('[data-valmsg-for="FullName"]').text("Name must be between 2 and 100 characters.");
+            isValid = false;
+        } else if (!/^[A-Za-z][A-Za-z\s.]*$/.test(fullName) || containsHtmlOrScript(fullName)) {
             $form.find('[data-valmsg-for="FullName"]').text("Only alphabets, spaces and '.' are allowed.");
             isValid = false;
         }
 
-       
         // Organisation
         let organisation = $form.find("#Organisation").val().trim();
         if (organisation === "") {
             $form.find('[data-valmsg-for="Organisation"]').text("Please enter your organisation name.");
             isValid = false;
+        } else if (organisation.length < 2 || organisation.length > 200) {
+            $form.find('[data-valmsg-for="Organisation"]').text("Organisation name must be between 2 and 200 characters.");
+            isValid = false;
+        } else if (!/^[a-zA-Z0-9][a-zA-Z0-9\s.&,'()/+-]*$/.test(organisation) || containsHtmlOrScript(organisation)) {
+            $form.find('[data-valmsg-for="Organisation"]').text("Organisation name contains invalid characters.");
+            isValid = false;
         }
-
-      
 
         // Interest
         if ($form.find("#Interest").val() === "") {
@@ -91,37 +108,44 @@ $(document).ready(function () {
 
         // Email
         let email = $form.find("#Email").val().trim();
-
-        const emailRegex = /^[a-zA-Z0-9._%+-]{2,}@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+        const emailRegex = /^[a-zA-Z0-9._%+-]{2,}@(?:[a-zA-Z0-9-]{2,}\.)+[a-zA-Z]{2,}$/;
 
         if (email === "") {
             $form.find('[data-valmsg-for="Email"]')
                 .text("Please enter your email address.");
             isValid = false;
         }
-        else if (!emailRegex.test(email) || email.length > 254) {
+        else if (!emailRegex.test(email) || email.length > 150 || containsHtmlOrScript(email)) {
             $form.find('[data-valmsg-for="Email"]')
                 .text("Please enter a valid email address (e.g. name@company.com).");
             isValid = false;
-        }
-        else {
-            $form.find('[data-valmsg-for="Email"]').text("");
         }
 
         // Phone
         let phone = $form.find("#Phone").val().trim();
         if (phone !== "") {
-           
             let cleanPhone = phone.replace(/[\s()-]/g, "");
             const phoneRegex = /^\+?[1-9]\d{6,14}$/;
 
-            if (!phoneRegex.test(cleanPhone)) {
+            if (!phoneRegex.test(cleanPhone) || phone.length > 20 || containsHtmlOrScript(phone)) {
                 $form.find('[data-valmsg-for="Phone"]').text("Please enter a valid contact number.");
                 isValid = false;
             }
         }
 
-          var recaptchaResponse = (typeof grecaptcha !== "undefined") ? grecaptcha.getResponse() : "";
+        // Message - reject HTML/scripts even though optional
+        let message = $form.find("#Message").val().trim();
+        if (message !== "") {
+            if (message.length > 1000) {
+                $form.find('[data-valmsg-for="Message"]').text("Message cannot exceed 1000 characters.");
+                isValid = false;
+            } else if (containsHtmlOrScript(message)) {
+                $form.find('[data-valmsg-for="Message"]').text("HTML or scripts are not allowed in the message.");
+                isValid = false;
+            }
+        }
+
+        var recaptchaResponse = getHomeCaptchaResponse();
         if (!recaptchaResponse) {
             $("#captchaError").text("Please complete the captcha.");
             isValid = false;

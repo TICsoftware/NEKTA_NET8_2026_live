@@ -20,13 +20,13 @@
       novalidate>
     <div class="form-field">
         <label asp-for="FullName">Full Name</label>
-        <input asp-for="FullName" type="text" placeholder="Enter Full Name" autocomplete="name" />
+        <input asp-for="FullName" type="text" placeholder="Enter Full Name" autocomplete="name" maxlength="100" />
         <span asp-validation-for="FullName" class="field-error"></span>
     </div>
 
     <div class="form-field">
         <label asp-for="Organisation">Organisation Name</label>
-        <input asp-for="Organisation" type="text" placeholder="Enter Organisation Name" autocomplete="organization" />
+        <input asp-for="Organisation" type="text" placeholder="Enter Organisation Name" autocomplete="organization" maxlength="200" />
         <span asp-validation-for="Organisation" class="field-error"></span>
     </div>
 
@@ -43,17 +43,17 @@
     </div>
     <div class="form-field">
         <label asp-for="Email">Email Address</label>
-        <input asp-for="Email" type="email" placeholder="Enter Email Address" autocomplete="email" />
+        <input asp-for="Email" type="email" placeholder="Enter Email Address" autocomplete="email" maxlength="150" />
         <span asp-validation-for="Email" class="field-error"></span>
     </div>
     <div class="form-field">
         <label asp-for="Phone">Contact Number</label>
-        <input asp-for="Phone" type="tel" placeholder="Enter Contact Number" autocomplete="tel" />
+        <input asp-for="Phone" type="tel" placeholder="Enter Contact Number" autocomplete="tel" maxlength="20" />
         <span asp-validation-for="Phone" class="field-error"></span>
     </div>
     <div class="form-field">
         <label asp-for="Message">Message</label>
-        <textarea asp-for="Message" placeholder="Enter your message"></textarea>
+        <textarea asp-for="Message" placeholder="Enter your message" maxlength="1000"></textarea>
         <span asp-validation-for="Message" class="field-error"></span>
     </div>
 

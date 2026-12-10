@@ -49,29 +49,29 @@
                 <div class="cu-form-grid">
                     <div class="cu-field">
                         <label asp-for="FullName">Full Name <span class="req">*</span></label>
-                        <input asp-for="FullName" type="text" placeholder="Your full name" autocomplete="name" />
+                        <input asp-for="FullName" type="text" placeholder="Your full name" autocomplete="name" maxlength="100" />
                         <span asp-validation-for="FullName" class="cu-field-error"></span>
                     </div>
                     <div class="cu-field">
                         <label asp-for="Designation">Designation</label>
                         <input asp-for="Designation" type="text" placeholder="Your role or title"
-                            autocomplete="organization-title" />
+                            autocomplete="organization-title" maxlength="100" />
                         <span asp-validation-for="Designation" class="cu-field-error"></span>
                     </div>
                     <div class="cu-field">
                         <label asp-for="Organisation">Organisation Name <span class="req">*</span></label>
                         <input asp-for="Organisation" type="text" placeholder="Your organisation"
-                            autocomplete="organization" />
+                            autocomplete="organization" maxlength="200" />
                         <span asp-validation-for="Organisation" class="cu-field-error"></span>
                     </div>
                     <div class="cu-field">
                         <label asp-for="Email">Work Email <span class="req">*</span></label>
-                        <input asp-for="Email" type="email" placeholder="abc@company.com" autocomplete="email" />
+                        <input asp-for="Email" type="email" placeholder="abc@company.com" autocomplete="email" maxlength="150" />
                         <span asp-validation-for="Email" class="cu-field-error"></span>
                     </div>
                     <div class="cu-field">
                         <label asp-for="Phone">Contact Number</label>
-                        <input asp-for="Phone" type="tel" placeholder="Contact number" autocomplete="tel" />
+                        <input asp-for="Phone" type="tel" placeholder="Contact number" autocomplete="tel" maxlength="20" />
                         <span asp-validation-for="Phone" class="cu-field-error"></span>
                     </div>
                     <div class="cu-field">
@@ -106,7 +106,7 @@
                     </div>
                     <div class="cu-field cu-field--full">
                         <label asp-for="Message">Tell us more.</label>
-                        <textarea asp-for="Message"
+                        <textarea asp-for="Message" maxlength="1000"
                             placeholder="Describe your requirement that would help us respond meaningfully."></textarea>
                         <span asp-validation-for="Message" class="cu-field-error"></span>
                     </div>
