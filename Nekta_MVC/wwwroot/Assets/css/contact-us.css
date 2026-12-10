@@ -708,13 +708,13 @@ position: absolute;
     .cu-plate-left{
         left:-4%;
         bottom:8%;
-        width:175px;
+   
     }
 
     .cu-plate-right{
         right:-3%;
         top:14%;
-        width:160px;
+
     }
 
     .cu-coriander{
@@ -833,9 +833,9 @@ position: absolute;
     }
     .solutions-salad {
         position: absolute;
-        top: -5%;
-        left: -4%;
-        max-width: 68vw;
+        top: -25%;
+        left: -10%;
+        max-width: 48vw;
         z-index: 2;
         rotate: -10deg !important;
 }
@@ -896,7 +896,14 @@ position: absolute;
   bottom:0;
 }
 
-
+    .solutions-salad {
+        position: absolute;
+        top: -3%;
+        left: -10%;
+        max-width: 72vw;
+        z-index: 2;
+        rotate: -10deg !important;
+}
   }
 
   @media (min-width:768px) and (max-width:1023px){
@@ -973,7 +980,51 @@ position: absolute;
     .offices-grid-wrap::after{
         display:none;
     }
-   
+
+  }
+
+  /* Tablet: offices grid as 2 columns */
+  @media (min-width:561px) and (max-width:1024px){
+    .offices-grid-wrap{
+        width:100%;
+    }
+
+    .offices-grid{
+        grid-template-columns:repeat(2, 1fr);
+    }
+
+    /* reset desktop 3-col borders, redraw for 2 cols */
+    .office-card,
+    .office-card:nth-child(n){
+        border-left:none;
+        border-right:2px dashed var(--line);
+        border-bottom:2px dashed var(--line);
+        padding:30px 28px 36px;
+    }
+    .office-card:nth-child(odd){
+        border-left:2px dashed var(--line);
+    }
+
+    .offices-grid-wrap::after{
+        display:none;
+    }
+
+    /* fixed-position dots are laid out for 3 cols; draw dots on each card corner instead */
+    .grid-dot{
+        display:none;
+    }
+    .office-card::before{
+        content:"";
+        position:absolute;
+        inset:-4px;
+        pointer-events:none;
+        z-index:3;
+        background:
+          radial-gradient(circle, var(--color-orange) 3px, transparent 3.5px) left top / 8px 8px no-repeat,
+          radial-gradient(circle, var(--color-orange) 3px, transparent 3.5px) right top / 8px 8px no-repeat,
+          radial-gradient(circle, var(--color-orange) 3px, transparent 3.5px) left bottom / 8px 8px no-repeat,
+          radial-gradient(circle, var(--color-orange) 3px, transparent 3.5px) right bottom / 8px 8px no-repeat;
+    }
   }
 
 

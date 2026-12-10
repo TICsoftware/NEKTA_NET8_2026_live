@@ -136,8 +136,8 @@ transition: opacity var(--motion-fast) var(--ease-premium), font-weight var(--mo
     .cu-plate-right{  right:-3%; top:14%; width:160px;}
     .cu-coriander{  width:42px; top:14px; right:6px;}
     .cu-strawberry{  width:36px;  top:18px; left:-6px;}
-    .bc-dining-deco--basil{ max-width:425px; width:15vw;}
-    .bc-dining-deco--chili{left:-5vw; ; width:20vw}
+    .bc-dining-deco--basil{ max-width:425px; width:17vw;top:-10vw;}
+    .bc-dining-deco--chili{left:-11vw; ; width:23vw; top:-8vw;}
 }
 
 

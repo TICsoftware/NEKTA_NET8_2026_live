@@ -139,7 +139,7 @@ backface-visibility: hidden;
     }
 
     .collage-item-top {
-        width: 60%;
+        /* width: 60%; */
     }
 
     .collage-item-bottom {
@@ -405,5 +405,14 @@ p.swiper-no-swiping.text-14 {
     padding-left: 1rem !important;
     padding-right: 1rem !important;
 }
+
+    .collage-item-top {
+        width: 50% !important;
+    }
+        .collage-item-bottom {
+        bottom: -43px;
+        left: 23px;
+        width: 63% !important;
+    }
 
 }

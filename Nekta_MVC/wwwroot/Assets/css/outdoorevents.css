@@ -75,8 +75,8 @@
 /* ---- Responsive ---- */
 @media (max-width: 992px) {
    .bc-catering-dome { aspect-ratio: 1.4 / 1; }
-   .bc-catering-deco--fork { width: 160px; top: 0px; left: -48px; }
-   .bc-catering-deco--tomato { width: 100px; top: 15px; right: -10px; }
+   .bc-catering-deco--fork { width: 48vw; top: 0px; left: -130px;}
+   .bc-catering-deco--tomato { width: 22vw; top: 15px; right: -10px; }
    .bc-catering-deco--leaf-top { width: 40px; right: 15px; }
    .bc-catering-deco--corner { width: 100px; top: -20px; }
    .bc-catering-dome {

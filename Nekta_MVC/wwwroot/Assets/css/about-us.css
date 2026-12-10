@@ -55,7 +55,7 @@
 @media(max-width:991px){
 .left-copy { margin-left: 0;}
 .copy-tight{ font-size:17px;}
-.footprint-decor{ width:120px; left:0;}
+.footprint-decor{ width:160px !important; left:0;}
 
 }
 

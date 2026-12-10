@@ -576,6 +576,7 @@
     .menu-nav-prev { left: 4px; }
     .menu-nav-next { right: 4px; }
     .menu-header { padding: 0 15px;}
+    .belongs-bg-corner { position: absolute; top: 33vw; left: -4vw; width: 28vw;}
 
   }
  
