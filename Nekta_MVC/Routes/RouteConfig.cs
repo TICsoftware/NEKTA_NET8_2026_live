@@ -234,9 +234,10 @@ namespace Nekta_MVC.Routes
             );
 
             // ✅ Area / Admin route (before default)
+            // /manage -> Index -> redirect to /manage/login
             app.MapControllerRoute(
                 name: "manage",
-                pattern: "Manage/{action=Login}/{id?}",
+                pattern: "Manage/{action=Index}/{id?}",
                 defaults: new { controller = "Manage" }
             );
 

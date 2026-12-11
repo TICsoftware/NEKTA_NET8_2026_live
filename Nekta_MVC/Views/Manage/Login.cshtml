@@ -1,17 +1,21 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     Layout = "~/Views/Shared/Manage/_Layout_Login.cshtml";
-    ViewData["Title"] = "Scan QR Code";
+    ViewData["Title"] = "Login";
     string returnUrl = Context.Request.Query["ReturnUrl"].ToString();
+    var captchaPublicKey = ViewBag.captchapublickey as string ?? Configuration["CaptchaKeys:PublicKey"];
 }
 <title>Login -TIC CMS </title>
 
 <link rel="stylesheet" href="/Assets/css/users_login.css" />
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
 <div class="login-container">
     <div class="login-card">
 
         <!-- Logo -->
         <div class="auth-logo">
-            <a href="index.html">
+            <a href="/manage/login">
                 <img src="/Assets/compiled/svg/logo.svg" alt="Logo">
             </a>
         </div>
@@ -20,11 +24,12 @@
         <h1 class="auth-title">Log in</h1>
         <p class="auth-subtitle">Log in with your data that you entered during registration.</p>
 
-        <form method="post">
+        <form method="post" id="manageLoginForm" asp-action="Login" asp-controller="Manage">
+            @Html.AntiForgeryToken()
 
             <div class="form-group">
                 <label>Username</label>
-                <input name="username" placeholder="Enter username" required />
+                <input name="username" placeholder="Enter username" required value="@(ViewBag.Username ?? "")" />
             </div>
 
             <div class="form-group">
@@ -32,10 +37,15 @@
                 <input name="password" type="password" placeholder="Enter password" required />
             </div>
 
-            <!-- Forgot Password -->
-            <div class="forgot-password">
-                <a href="/Users/ForgotPassword">Forgot Password?</a>
+            <div class="form-group">
+                <div class="g-recaptcha" data-sitekey="@captchaPublicKey"></div>
+                <div class="captcha-help">
+                    (Cannot view the captcha? Please make sure Google and its services are enabled on your system.)
+                </div>
+                <span id="captchaError" class="field-error"></span>
             </div>
+
+            <!-- Forgot Password -->
 
             <button type="submit" class="btn-login">Login</button>
 
@@ -53,3 +63,18 @@
 
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.getElementById("manageLoginForm")?.addEventListener("submit", function (e) {
+            var captchaError = document.getElementById("captchaError");
+            if (captchaError) captchaError.textContent = "";
+
+            var response = (typeof grecaptcha !== "undefined") ? grecaptcha.getResponse() : "";
+            if (!response) {
+                e.preventDefault();
+                if (captchaError) captchaError.textContent = "Please complete the captcha.";
+            }
+        });
+    </script>
+}

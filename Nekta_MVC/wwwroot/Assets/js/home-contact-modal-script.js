@@ -1,5 +1,92 @@
 $(document).ready(function () {
 
+    var homeFieldRules = {
+        FullName: {
+            strip: /[^A-Za-z\s.]/g,
+            isInvalidChar: function (ch) { return /[^A-Za-z\s.]/.test(ch); },
+            message: "Only alphabets, spaces and '.' are allowed."
+        },
+        Organisation: {
+            strip: /[^a-zA-Z0-9\s.&,'()/+-]/g,
+            isInvalidChar: function (ch) { return /[^a-zA-Z0-9\s.&,'()/+-]/.test(ch); },
+            message: "Organisation name contains invalid characters."
+        },
+        Email: {
+            strip: /[^a-zA-Z0-9._%+\-@]/g,
+            isInvalidChar: function (ch) { return /[^a-zA-Z0-9._%+\-@]/.test(ch); },
+            message: "Email contains invalid characters."
+        },
+        Phone: {
+            strip: /[^0-9+\s\-]/g,
+            isInvalidChar: function (ch) { return /[^0-9+\s\-]/.test(ch); },
+            message: "Only digits, spaces, '+' and '-' are allowed."
+        },
+        Message: {
+            strip: /[<>`]/g,
+            isInvalidChar: function (ch) { return /[<>`]/.test(ch); },
+            message: "HTML or scripts are not allowed in the message."
+        }
+    };
+
+    function setHomeFieldError(fieldName, message) {
+        var $error = $('#homeContactForm [data-valmsg-for="' + fieldName + '"]');
+        $error.text(message || "");
+    }
+
+    function sanitizeHomeField($input, showError) {
+        var fieldName = $input.attr("name") || $input.attr("id");
+        var rule = homeFieldRules[fieldName];
+        if (!rule) return;
+
+        var original = $input.val() || "";
+        var cleaned = original.replace(rule.strip, "");
+
+        if (cleaned !== original) {
+            var start = $input[0].selectionStart;
+            var removed = original.length - cleaned.length;
+
+            $input.val(cleaned);
+
+            if (typeof start === "number") {
+                var nextPos = Math.max(0, start - removed);
+                try {
+                    $input[0].setSelectionRange(nextPos, nextPos);
+                } catch (e) { /* ignore for unsupported input types */ }
+            }
+
+            if (showError !== false)
+                setHomeFieldError(fieldName, rule.message);
+        } else if (showError !== false) {
+            setHomeFieldError(fieldName, "");
+        }
+    }
+
+    $('#homeContactForm').on('keypress', 'input[type="text"], input[type="email"], input[type="tel"], textarea', function (e) {
+        var fieldName = $(this).attr("name") || $(this).attr("id");
+        var rule = homeFieldRules[fieldName];
+        if (!rule) return;
+
+        if (e.ctrlKey || e.metaKey || e.which < 32)
+            return;
+
+        var ch = String.fromCharCode(e.which);
+        if (rule.isInvalidChar(ch)) {
+            e.preventDefault();
+            setHomeFieldError(fieldName, rule.message);
+        }
+    });
+
+    $('#homeContactForm').on('input paste', 'input[type="text"], input[type="email"], input[type="tel"], textarea', function () {
+        var $input = $(this);
+        setTimeout(function () {
+            sanitizeHomeField($input, true);
+        }, 0);
+    });
+
+    $('#homeContactForm').on('blur', 'input[type="text"], input[type="email"], input[type="tel"], textarea', function () {
+        sanitizeHomeField($(this), true);
+    });
+
     $(document).on("submit", "#homeContactForm", function (e) {
         e.preventDefault();
 

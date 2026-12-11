@@ -13,7 +13,8 @@
 .login-card {
     background: #fff;
     padding: 30px;
-    width: 350px;
+    width: 380px;
+    max-width: 95vw;
     border-radius: 12px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
@@ -119,4 +120,23 @@
 
 .forgot-password a:hover {
     text-decoration: underline;
+}
+
+.captcha-help {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #777;
+    font-style: italic;
+    line-height: 1.4;
+}
+
+.field-error {
+    display: block;
+    margin-top: 6px;
+    color: #d32f2f;
+    font-size: 13px;
+}
+
+.g-recaptcha {
+    transform-origin: left top;
 }
