@@ -728,6 +728,14 @@ position: absolute;
         top:18px;
         left:-6px;
     }
+
+    .deco-jam {
+    width: 113px;
+    top: calc(39% - 56px) !important;
+    right: -5% !important;
+    transform: rotate(10deg);
+    z-index: 12;
+}
 }
 
 @media (min-width:1280px){

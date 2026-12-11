@@ -51,8 +51,8 @@
 
 @media (max-width: 991px) {
   .bc-clients-patch { padding: 16px; padding: 16px;
-        left: 75% !important;
-        bottom: -3% !important;}
+        left: 67% !important;
+       }
 }
 @media (max-width: 767px) {
   .bc-clients-patch {
