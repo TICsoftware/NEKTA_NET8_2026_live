@@ -1015,7 +1015,7 @@
 
 .belongs-header {  margin-bottom: 40px;}
 .belongs-accordion { display: flex; flex-direction: column; padding-right: 7vw; padding-left: 7vw;}
-.belongs-bg-corner {position: absolute; top: 111vw;}
+.belongs-bg-corner {position: absolute; top: 90vw !important;}
 .experience-slide img {border-radius: 20px;}
 
   }
