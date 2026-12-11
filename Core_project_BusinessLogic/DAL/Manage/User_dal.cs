@@ -72,14 +72,25 @@ namespace Core_project_BusinessLogic.DAL
             return GetDataSet("GetUserById", sqlParams).Tables[0];
         }
 
-        public DataTable Users_Login_DAL(string username)
+        public DataTable Users_Login_DAL(string username, string ipAddress)
         {
             SqlParameter[] sqlParams =
             {
-                new SqlParameter("@username", username.Trim() )
+                new SqlParameter("@username", username.Trim()),
+                new SqlParameter("@IPAddress", (object?)ipAddress?.Trim() ?? DBNull.Value)
             };
 
             return GetDataSet("Users_Login", sqlParams).Tables[0];
+        }
+
+        public DataTable Users_Login_CheckIPLock_DAL(string ipAddress)
+        {
+            SqlParameter[] sqlParams =
+            {
+                new SqlParameter("@IPAddress", (object?)ipAddress?.Trim() ?? DBNull.Value)
+            };
+
+            return GetDataSet("Users_Login_CheckIPLock", sqlParams).Tables[0];
         }
         
         // public DataTable Users_Login_DAL(User t)

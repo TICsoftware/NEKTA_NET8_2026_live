@@ -2,13 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Net.Http;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Core_project_BusinessLogic;
 using Core_project_BusinessLogic.BLL;
 using Core_project_BusinessLogic.Entity.Manage;
+using Nekta_MVC;
 using Nekta_MVC.Filters;
 using Nekta_MVC.Helpers;
+using Nekta_MVC.Models;
 using Nekta_MVC.Models.Manage_Model;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -17,6 +20,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using OtpNet;
 using QRCoder;
 using SimpleBase;
@@ -37,17 +41,31 @@ namespace Nekta_MVC.Controllers.Manage
         }
 
 
+        /// <summary>
+        /// /manage redirects to /manage/login
+        /// </summary>
+        [HttpGet]
+        public IActionResult Index()
+        {
+            return RedirectToAction(nameof(Login));
+        }
+
+        [HttpGet]
         public IActionResult Login()
         {
+            ViewBag.captchapublickey = objconfig["CaptchaKeys:PublicKey"];
             return View();
         }
 
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Login(string username, string password)
+        public async Task<IActionResult> Login(string username, string password)
         {
-            string ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
+            ViewBag.captchapublickey = objconfig["CaptchaKeys:PublicKey"];
+            ViewBag.Username = username;
+
+            string ipAddress = GetClientIpAddress();
 
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
             {
@@ -55,9 +73,29 @@ namespace Nekta_MVC.Controllers.Manage
                 return View();
             }
 
+            if (!await IsCaptchaValidAsync())
+            {
+                ViewBag.Error = "Please complete the captcha and try again.";
+                return View();
+            }
+
             try
             {
-                var user = _bal.Users_Login_bal(username);
+                if (_bal.IsLoginIPLocked_bal(ipAddress))
+                {
+                    _bal.InsertLoginLog_bal(username, ipAddress, "IP Locked");
+                    ViewBag.Error = "Too many failed login attempts from your IP. Please try again after 5 minutes.";
+                    return View();
+                }
+
+                var user = _bal.Users_Login_bal(username, ipAddress, out bool isIPLocked);
+
+                if (isIPLocked)
+                {
+                    _bal.InsertLoginLog_bal(username, ipAddress, "IP Locked");
+                    ViewBag.Error = "Too many failed login attempts from your IP. Please try again after 5 minutes.";
+                    return View();
+                }
 
                 if (user == null)
                 {
@@ -620,6 +658,48 @@ namespace Nekta_MVC.Controllers.Manage
             var qrCode = new Base64QRCode(data);
 
             return qrCode.GetGraphic(20);
+        }
+
+        private string GetClientIpAddress()
+        {
+            var forwardedFor = Request.Headers["X-Forwarded-For"].FirstOrDefault();
+
+            if (!string.IsNullOrWhiteSpace(forwardedFor))
+                return forwardedFor.Split(',')[0].Trim();
+
+            return HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
+        }
+
+        private async Task<bool> IsCaptchaValidAsync()
+        {
+            var captchaResponse = Request.Form["g-recaptcha-response"].ToString();
+            if (string.IsNullOrWhiteSpace(captchaResponse))
+                return false;
+
+            var secret = objconfig["CaptchaKeys:PrivateKey"];
+            if (string.IsNullOrWhiteSpace(secret))
+                return false;
+
+            try
+            {
+                using var client = new HttpClient();
+                var content = new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["secret"] = secret,
+                    ["response"] = captchaResponse
+                });
+
+                var response = await client.PostAsync("https://www.google.com/recaptcha/api/siteverify", content);
+                var json = await response.Content.ReadAsStringAsync();
+                var result = JsonConvert.DeserializeObject<CaptchaResponse>(json);
+
+                return result?.Success == true;
+            }
+            catch (Exception ex)
+            {
+                FileLogger.LogError($"{nameof(ManageController)}/{nameof(IsCaptchaValidAsync)}", ex);
+                return false;
+            }
         }
 
 

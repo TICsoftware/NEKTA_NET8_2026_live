@@ -51,14 +51,24 @@ public class User_bal
     // }
 
 
-    public User Users_Login_bal(string username)
+    public User Users_Login_bal(string username, string ipAddress, out bool isIPLocked)
     {
-        var dt = _dal.Users_Login_DAL(username);
+        isIPLocked = false;
+        var dt = _dal.Users_Login_DAL(username, ipAddress);
 
-        if (dt?.Rows.Count > 0 && dt.Rows[0].Field<int>("Id") > 0)
+        if (dt == null || dt.Rows.Count == 0)
+            return null;
+
+        var row = dt.Rows[0];
+
+        if (dt.Columns.Contains("IsIPLocked") && row["IsIPLocked"] != DBNull.Value)
+            isIPLocked = Convert.ToBoolean(row["IsIPLocked"]);
+
+        if (isIPLocked)
+            return null;
+
+        if (row.Field<int>("Id") > 0)
         {
-            var row = dt.Rows[0];
-
             return new User
             {
                 user_id = row.Field<int>("Id"),
@@ -71,6 +81,17 @@ public class User_bal
         }
 
         return null;
+    }
+
+    public bool IsLoginIPLocked_bal(string ipAddress)
+    {
+        var dt = _dal.Users_Login_CheckIPLock_DAL(ipAddress);
+
+        if (dt == null || dt.Rows.Count == 0 || !dt.Columns.Contains("IsLocked"))
+            return false;
+
+        var value = dt.Rows[0]["IsLocked"];
+        return value != DBNull.Value && Convert.ToBoolean(value);
     }
 
     // public User Users_Login_bal(User t)
