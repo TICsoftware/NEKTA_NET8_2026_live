@@ -406,13 +406,13 @@ p.swiper-no-swiping.text-14 {
     padding-right: 1rem !important;
 }
 
-    .collage-item-top {
+    /* .collage-item-top {
         width: 50% !important;
-    }
-        .collage-item-bottom {
+    } */
+        /* .collage-item-bottom {
         bottom: -43px;
         left: 23px;
         width: 63% !important;
-    }
+    } */
 
 }
