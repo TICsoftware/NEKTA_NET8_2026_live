@@ -1,7 +1,7 @@
 /* Stat card. Link this with counter-patch.js on any page that uses .bc-clients-patch. */
 .bc-clients-patch.bc-clients-patch-center{
     transform: translate(-50%, 55%);
-  left: 50%;
+
   bottom: 0;
 }
 .bc-clients-patch {
@@ -50,8 +50,10 @@
 }
 
 @media (max-width: 991px) {
-  .bc-clients-patch { padding: 16px; padding: 16px;
-        left: 67% !important;
+  .bc-clients-patch { padding: 16px; 
+    
+          left: 60% !important;
+        bottom: -12% !important;
        }
 }
 @media (max-width: 767px) {
