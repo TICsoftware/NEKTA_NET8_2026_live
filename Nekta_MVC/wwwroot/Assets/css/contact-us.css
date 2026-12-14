@@ -728,6 +728,29 @@ position: absolute;
         top:18px;
         left:-6px;
     }
+
+    .deco-jam {
+    width: 113px;
+    top: calc(39% - 56px) !important;
+    right: -5% !important;
+    transform: rotate(10deg);
+    z-index: 12;
+}
+
+.deco-lettuce {
+    width: 220px;
+    bottom: calc(12% - 56px);
+    right: calc(-6% - 56px);
+    z-index: 12;
+}
+
+.deco-avocado {
+    width: 12vw !important;
+    top: -4%;
+    left: -7%;
+    transform: rotate(-14deg);
+    z-index: 12;
+}
 }
 
 @media (min-width:1280px){

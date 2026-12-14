@@ -1,7 +1,7 @@
 /* Stat card. Link this with counter-patch.js on any page that uses .bc-clients-patch. */
 .bc-clients-patch.bc-clients-patch-center{
     transform: translate(-50%, 55%);
-  left: 50%;
+
   bottom: 0;
 }
 .bc-clients-patch {
@@ -49,20 +49,23 @@
   font-weight: 500;
 }
 
-@media (max-width: 991px) {
-  .bc-clients-patch { padding: 16px; padding: 16px;
-        left: 75% !important;
-        bottom: -3% !important;}
+@media (min-width: 768px) and (max-width: 991px)  {
+  .bc-clients-patch { padding: 16px; 
+    
+                 left: 77% !important;
+        bottom: -3% !important;
+       }
 }
 @media (max-width: 767px) {
   .bc-clients-patch {
     border-radius: 20px;
     padding: 12px 14px;
     background: #fffdf8;
-      right: -1%;
+      right: -24%;
     min-width: 160px;
   }
-  .bc-clients-patch p { margin: 0 0 2px; }
+  .bc-clients-patch .counter { font-size: 22px!important;}
+  .bc-clients-patch p { margin: 0 0 2px; font-size: 14px; }
 }
 
 /* Circular plate pages share this position. Business & Corporates and Healthcare both use it. */
