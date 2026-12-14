@@ -86,7 +86,8 @@ public class ContactusController : Controller
                 Interest = model.InterestName ?? "",
                 Query = CryptoEngine.Encrypt(string.IsNullOrWhiteSpace(model.Message) ? string.Empty : model.Message),
                 Consent = model.Consent,
-                IPAddress = GetClientIpAddress()
+                IPAddress = GetClientIpAddress(),
+                FullName_Mail = model.FullName
             };
 
             // var entity = new ContactUsEnquiry
@@ -184,7 +185,8 @@ public class ContactusController : Controller
                 Phone = CryptoEngine.Encrypt(string.IsNullOrWhiteSpace(model.Phone) ? string.Empty : model.Phone),
                 InterestId = Convert.ToInt32(model.Interest),
                 Query = CryptoEngine.Encrypt(string.IsNullOrWhiteSpace(model.Message) ? string.Empty : model.Message),
-                IPAddress = GetClientIpAddress()
+                IPAddress = GetClientIpAddress(),
+                FullName_Mail = model.FullName
             };
 
             using var enquiryBal = new ContactusEnquiry_BAL(_configuration);

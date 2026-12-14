@@ -1,0 +1,55 @@
+@model List<Nekta_MVC.Controllers.SalesEnquiryListItem>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Id</th>
+                <th>Full Name</th>
+                <th>Organisation</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Area of Interest</th>
+                <th>Query</th>
+                <th>Enquiry Date</th>
+                <th>Status</th>
+                <th>IP Address</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model == null || Model.Count == 0)
+        {
+            <tr>
+                <td colspan="10" class="text-center text-muted">No Sales enquiries found for the selected date range.</td>
+            </tr>
+        }
+        else
+        {
+            DateTime? lastDate = null;
+            foreach (var item in Model)
+            {
+                var currentDate = item.EnquiryDate?.Date;
+                if (currentDate != lastDate)
+                {
+                    lastDate = currentDate;
+                    <tr class="table-light">
+                        <td colspan="10"><strong>@(currentDate?.ToString("dd-MMM-yyyy") ?? "No date")</strong></td>
+                    </tr>
+                }
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.FullName</td>
+                    <td>@item.Organisation</td>
+                    <td>@item.Email</td>
+                    <td>@item.Phone</td>
+                    <td>@item.InterestName</td>
+                    <td>@item.Query</td>
+                    <td>@(item.EnquiryDate?.ToString("dd-MMM-yyyy HH:mm"))</td>
+                    <td>@item.EnquiryStatus</td>
+                    <td>@item.IPAddress</td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>
