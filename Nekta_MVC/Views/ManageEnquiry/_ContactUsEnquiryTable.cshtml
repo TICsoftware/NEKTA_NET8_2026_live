@@ -1,67 +1,41 @@
-@model List<Nekta_MVC.Controllers.ContactUsEnquiryListItem>
+@model List<Core_project_BusinessLogic.Entity.Manage.ContactUsEnquiryMaster>
 
-<div class="table-responsive">
-    <table class="table table-bordered table-striped">
-        <thead class="table-dark">
+@await Html.PartialAsync("_EnquiryTableStyles")
+
+<div class="enquiry-table-wrap">
+    <table class="enquiry-table">
+        <thead>
             <tr>
-                <th>Id</th>
-                <th>Full Name</th>
-                <th>Designation</th>
-                <th>Organisation</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>City</th>
-                <th>Area of Interest</th>
-                <th>Query</th>
-                <th>Consent</th>
-                <th>Enquiry Date</th>
-                <th>Status</th>
-                <th>IP Address</th>
+                <th style="width:13%">Full Name</th>
+                <th style="width:11%">Designation</th>
+                <th style="width:13%">Organisation</th>
+                <th style="width:16%">Email</th>
+                <th style="width:11%">Phone</th>
+                <th style="width:13%">Interest</th>
+                <th style="width:10%">City</th>
+                <th style="width:13%">Date</th>
             </tr>
         </thead>
         <tbody>
         @if (Model == null || Model.Count == 0)
         {
             <tr>
-                <td colspan="13" class="text-center text-muted">No Contact Us enquiries found for the selected date range.</td>
+                <td colspan="8" class="text-center text-muted">No Contact Us enquiries found for the selected date range.</td>
             </tr>
         }
         else
         {
-            DateTime? lastDate = null;
             foreach (var item in Model)
             {
-                var currentDate = item.EnquiryDate?.Date;
-                if (currentDate != lastDate)
-                {
-                    lastDate = currentDate;
-                    <tr class="table-light">
-                        <td colspan="13"><strong>@(currentDate?.ToString("dd-MMM-yyyy") ?? "No date")</strong></td>
-                    </tr>
-                }
                 <tr>
-                    <td>@item.Id</td>
                     <td>@item.FullName</td>
                     <td>@item.Designation</td>
                     <td>@item.Organisation</td>
                     <td>@item.Email</td>
                     <td>@item.Phone</td>
-                    <td>@item.CityName</td>
                     <td>@item.InterestName</td>
-                    <td>@item.Query</td>
-                    <td>
-                        @if (item.Consent)
-                        {
-                            <span class="badge bg-success">Yes</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-secondary">No</span>
-                        }
-                    </td>
-                    <td>@(item.EnquiryDate?.ToString("dd-MMM-yyyy HH:mm"))</td>
-                    <td>@item.EnquiryStatus</td>
-                    <td>@item.IPAddress</td>
+                    <td>@item.CityName</td>
+                    <td class="enquiry-date-cell">@(item.EnquiryDate?.ToString("dd-MMM-yyyy"))</td>
                 </tr>
             }
         }

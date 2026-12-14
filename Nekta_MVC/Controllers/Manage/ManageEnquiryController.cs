@@ -1,11 +1,9 @@
-using System.Data;
-using System.Net;
+using System.IO.Compression;
 using System.Text;
-using Core_project_BusinessLogic;
+using Core_project_BusinessLogic.BAL;
+using Core_project_BusinessLogic.Entity.Manage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
-using Nekta_BusinessLogic.BAL;
 using Nekta_MVC;
 using Nekta_MVC.Filters;
 
@@ -15,11 +13,11 @@ namespace Nekta_MVC.Controllers
     [SessionAuthorize]
     public class ManageEnquiryController : Controller
     {
-        private readonly IConfiguration _configuration;
+        private readonly Enquiry_BAL _bal;
 
         public ManageEnquiryController(IConfiguration configuration)
         {
-            _configuration = configuration;
+            _bal = new Enquiry_BAL(configuration);
         }
 
         [HttpGet]
@@ -47,24 +45,22 @@ namespace Nekta_MVC.Controllers
         public IActionResult ExportContactUsEnquiry(DateTime? fromDate, DateTime? toDate)
         {
             NormalizeDates(ref fromDate, ref toDate);
-            var lookups = LoadLookups();
-            var list = GetContactUsEnquiries(fromDate, toDate, lookups);
+            var list = _bal.GetContactUsEnquiryList_BAL(fromDate, toDate);
 
-            var html = BuildContactUsExcel(list, fromDate, toDate);
+            var bytes = BuildContactUsExcel(list);
             var fileName = BuildFileName("ContactUsEnquiry", fromDate, toDate);
-            return ExcelFile(html, fileName);
+            return ExcelFile(bytes, fileName);
         }
 
         [HttpGet]
         public IActionResult ExportSalesEnquiry(DateTime? fromDate, DateTime? toDate)
         {
             NormalizeDates(ref fromDate, ref toDate);
-            var lookups = LoadLookups();
-            var list = GetSalesEnquiries(fromDate, toDate, lookups);
+            var list = _bal.GetSalesEnquiryList_BAL(fromDate, toDate);
 
-            var html = BuildSalesExcel(list, fromDate, toDate);
+            var bytes = BuildSalesExcel(list);
             var fileName = BuildFileName("SalesEnquiry", fromDate, toDate);
-            return ExcelFile(html, fileName);
+            return ExcelFile(bytes, fileName);
         }
 
         private ManageEnquiryIndexModel BuildIndexModel(DateTime? fromDate, DateTime? toDate, bool loadContactUs = true, bool loadSales = true)
@@ -75,21 +71,20 @@ namespace Nekta_MVC.Controllers
             {
                 FromDate = fromDate,
                 ToDate = toDate,
-                ContactUsList = new List<ContactUsEnquiryListItem>(),
-                SalesList = new List<SalesEnquiryListItem>()
+                ContactUsList = new List<ContactUsEnquiryMaster>(),
+                SalesList = new List<SalesEnquiryMaster>()
             };
 
             try
             {
-                var lookups = LoadLookups();
                 if (loadContactUs)
                 {
-                    model.ContactUsList = GetContactUsEnquiries(fromDate, toDate, lookups);
+                    model.ContactUsList = _bal.GetContactUsEnquiryList_BAL(fromDate, toDate);
                 }
 
                 if (loadSales)
                 {
-                    model.SalesList = GetSalesEnquiries(fromDate, toDate, lookups);
+                    model.SalesList = _bal.GetSalesEnquiryList_BAL(fromDate, toDate);
                 }
             }
             catch (Exception ex)
@@ -101,176 +96,6 @@ namespace Nekta_MVC.Controllers
             return model;
         }
 
-        private EnquiryLookups LoadLookups()
-        {
-            var lookups = new EnquiryLookups();
-
-            try
-            {
-                using var enquiryBal = new ContactusEnquiry_BAL(_configuration);
-
-                foreach (var city in enquiryBal.GetCityList_BAL())
-                {
-                    lookups.Cities[city.CityId] = city.CityName ?? city.CityId.ToString();
-                }
-
-                foreach (var interest in enquiryBal.GetAreaOfInterestList_BAL())
-                {
-                    lookups.Interests[interest.InterestId] = interest.InterestName ?? interest.InterestId.ToString();
-                }
-            }
-            catch (Exception ex)
-            {
-                FileLogger.LogError("ManageEnquiry/LoadLookups", ex);
-            }
-
-            return lookups;
-        }
-
-        private List<ContactUsEnquiryListItem> GetContactUsEnquiries(DateTime? fromDate, DateTime? toDate, EnquiryLookups lookups)
-        {
-            const string sql = @"
-SELECT
-    Id,
-    FullName,
-    Designation,
-    Organisation,
-    Email,
-    Phone,
-    CityId,
-    InterestId,
-    Query,
-    Consent,
-    EnquiryDate,
-    EnquiryStatus,
-    IPAddress
-FROM ContactUsEnquiry
-WHERE (@FromDate IS NULL OR CAST(EnquiryDate AS DATE) >= @FromDate)
-  AND (@ToDate IS NULL OR CAST(EnquiryDate AS DATE) <= @ToDate)
-ORDER BY EnquiryDate DESC, Id DESC";
-
-            var list = new List<ContactUsEnquiryListItem>();
-
-            using var connection = new SqlConnection(GetConnectionString());
-            using var command = new SqlCommand(sql, connection);
-            command.Parameters.Add("@FromDate", SqlDbType.Date).Value = (object?)fromDate?.Date ?? DBNull.Value;
-            command.Parameters.Add("@ToDate", SqlDbType.Date).Value = (object?)toDate?.Date ?? DBNull.Value;
-
-            connection.Open();
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                int cityId = reader["CityId"] == DBNull.Value ? 0 : Convert.ToInt32(reader["CityId"]);
-                int interestId = reader["InterestId"] == DBNull.Value ? 0 : Convert.ToInt32(reader["InterestId"]);
-
-                list.Add(new ContactUsEnquiryListItem
-                {
-                    Id = Convert.ToInt32(reader["Id"]),
-                    FullName = SafeDecrypt(reader["FullName"]),
-                    Designation = SafeDecrypt(reader["Designation"]),
-                    Organisation = SafeDecrypt(reader["Organisation"]),
-                    Email = SafeDecrypt(reader["Email"]),
-                    Phone = SafeDecrypt(reader["Phone"]),
-                    CityId = cityId,
-                    CityName = lookups.Cities.TryGetValue(cityId, out var cityName) ? cityName : cityId.ToString(),
-                    InterestId = interestId,
-                    InterestName = lookups.Interests.TryGetValue(interestId, out var interestName) ? interestName : interestId.ToString(),
-                    Query = SafeDecrypt(reader["Query"]),
-                    Consent = reader["Consent"] != DBNull.Value && Convert.ToBoolean(reader["Consent"]),
-                    EnquiryDate = reader["EnquiryDate"] == DBNull.Value ? null : Convert.ToDateTime(reader["EnquiryDate"]),
-                    EnquiryStatus = reader["EnquiryStatus"] == DBNull.Value ? string.Empty : reader["EnquiryStatus"].ToString(),
-                    IPAddress = reader["IPAddress"] == DBNull.Value ? string.Empty : reader["IPAddress"].ToString()
-                });
-            }
-
-            return list;
-        }
-
-        private List<SalesEnquiryListItem> GetSalesEnquiries(DateTime? fromDate, DateTime? toDate, EnquiryLookups lookups)
-        {
-            const string sql = @"
-SELECT
-    Id,
-    FullName,
-    Organisation,
-    Email,
-    Phone,
-    InterestId,
-    Query,
-    EnquiryDate,
-    EnquiryStatus,
-    IPAddress
-FROM SalesEnquiry
-WHERE (@FromDate IS NULL OR CAST(EnquiryDate AS DATE) >= @FromDate)
-  AND (@ToDate IS NULL OR CAST(EnquiryDate AS DATE) <= @ToDate)
-ORDER BY EnquiryDate DESC, Id DESC";
-
-            var list = new List<SalesEnquiryListItem>();
-
-            using var connection = new SqlConnection(GetConnectionString());
-            using var command = new SqlCommand(sql, connection);
-            command.Parameters.Add("@FromDate", SqlDbType.Date).Value = (object?)fromDate?.Date ?? DBNull.Value;
-            command.Parameters.Add("@ToDate", SqlDbType.Date).Value = (object?)toDate?.Date ?? DBNull.Value;
-
-            connection.Open();
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                int interestId = reader["InterestId"] == DBNull.Value ? 0 : Convert.ToInt32(reader["InterestId"]);
-
-                list.Add(new SalesEnquiryListItem
-                {
-                    Id = Convert.ToInt32(reader["Id"]),
-                    FullName = SafeDecrypt(reader["FullName"]),
-                    Organisation = SafeDecrypt(reader["Organisation"]),
-                    Email = SafeDecrypt(reader["Email"]),
-                    Phone = SafeDecrypt(reader["Phone"]),
-                    InterestId = interestId,
-                    InterestName = lookups.Interests.TryGetValue(interestId, out var interestName) ? interestName : interestId.ToString(),
-                    Query = SafeDecrypt(reader["Query"]),
-                    EnquiryDate = reader["EnquiryDate"] == DBNull.Value ? null : Convert.ToDateTime(reader["EnquiryDate"]),
-                    EnquiryStatus = reader["EnquiryStatus"] == DBNull.Value ? string.Empty : reader["EnquiryStatus"].ToString(),
-                    IPAddress = reader["IPAddress"] == DBNull.Value ? string.Empty : reader["IPAddress"].ToString()
-                });
-            }
-
-            return list;
-        }
-
-        private string GetConnectionString()
-        {
-            var encrypted = _configuration.GetConnectionString("constr");
-            if (string.IsNullOrWhiteSpace(encrypted))
-            {
-                throw new InvalidOperationException("Database connection is not configured.");
-            }
-
-            return Nekta_BusinessLogic.CryptoEngine.Decrypt(encrypted);
-        }
-
-        private static string SafeDecrypt(object? value)
-        {
-            if (value == null || value == DBNull.Value)
-            {
-                return string.Empty;
-            }
-
-            var text = value.ToString();
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                return string.Empty;
-            }
-
-            try
-            {
-                return CryptoEngine.Decrypt(text);
-            }
-            catch
-            {
-                return text;
-            }
-        }
-
         private static void NormalizeDates(ref DateTime? fromDate, ref DateTime? toDate)
         {
             if (fromDate.HasValue && toDate.HasValue && fromDate.Value.Date > toDate.Value.Date)
@@ -279,10 +104,9 @@ ORDER BY EnquiryDate DESC, Id DESC";
             }
         }
 
-        private FileContentResult ExcelFile(string html, string fileName)
+        private FileContentResult ExcelFile(byte[] bytes, string fileName)
         {
-            var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(html)).ToArray();
-            return File(bytes, "application/vnd.ms-excel", fileName);
+            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
         }
 
         private static string BuildFileName(string prefix, DateTime? fromDate, DateTime? toDate)
@@ -291,95 +115,209 @@ ORDER BY EnquiryDate DESC, Id DESC";
             {
                 var fromText = fromDate?.ToString("yyyyMMdd") ?? "start";
                 var toText = toDate?.ToString("yyyyMMdd") ?? "end";
-                return $"{prefix}_{fromText}_{toText}.xls";
+                return $"{prefix}_{fromText}_{toText}.xlsx";
             }
 
-            return $"{prefix}_{DateTime.Now:yyyyMMddHHmm}.xls";
+            return $"{prefix}_{DateTime.Now:yyyyMMddHHmm}.xlsx";
         }
 
-        private static string BuildContactUsExcel(List<ContactUsEnquiryListItem> list, DateTime? fromDate, DateTime? toDate)
+        private static byte[] BuildContactUsExcel(List<ContactUsEnquiryMaster> list)
         {
-            var sb = new StringBuilder();
-            AppendExcelHeader(sb, "Contact Us Enquiries", fromDate, toDate, list.Count);
-            sb.Append("<table border='1'>");
-            sb.Append("<tr>");
-            sb.Append("<th>Id</th><th>Full Name</th><th>Designation</th><th>Organisation</th><th>Email</th><th>Phone</th>");
-            sb.Append("<th>City</th><th>Area of Interest</th><th>Query</th><th>Consent</th><th>Enquiry Date</th><th>Status</th><th>IP Address</th>");
-            sb.Append("</tr>");
-
-            foreach (var item in list)
+            var headers = new[]
             {
-                sb.Append("<tr>");
-                sb.Append(Td(item.Id.ToString()));
-                sb.Append(Td(item.FullName));
-                sb.Append(Td(item.Designation));
-                sb.Append(Td(item.Organisation));
-                sb.Append(Td(item.Email));
-                sb.Append(Td(item.Phone));
-                sb.Append(Td(item.CityName));
-                sb.Append(Td(item.InterestName));
-                sb.Append(Td(item.Query));
-                sb.Append(Td(item.Consent ? "Yes" : "No"));
-                sb.Append(Td(FormatDate(item.EnquiryDate)));
-                sb.Append(Td(item.EnquiryStatus));
-                sb.Append(Td(item.IPAddress));
-                sb.Append("</tr>");
+                "Full Name", "Designation", "Organisation", "Email", "Phone", "Interest", "City", "Query", "Date"
+            };
+
+            var rows = list.Select(item => new[]
+            {
+                item.FullName ?? string.Empty,
+                item.Designation ?? string.Empty,
+                item.Organisation ?? string.Empty,
+                item.Email ?? string.Empty,
+                item.Phone ?? string.Empty,
+                item.InterestName ?? string.Empty,
+                item.CityName ?? string.Empty,
+                item.Query ?? string.Empty,
+                item.EnquiryDate?.ToString("dd-MMM-yyyy") ?? string.Empty
+            });
+
+            return BuildXlsx("ContactUsEnquiry", headers, rows);
+        }
+
+        private static byte[] BuildSalesExcel(List<SalesEnquiryMaster> list)
+        {
+            var headers = new[]
+            {
+                "Full Name", "Organisation", "Email", "Phone", "Interest", "Query", "Date"
+            };
+
+            var rows = list.Select(item => new[]
+            {
+                item.FullName ?? string.Empty,
+                item.Organisation ?? string.Empty,
+                item.Email ?? string.Empty,
+                item.Phone ?? string.Empty,
+                item.InterestName ?? string.Empty,
+                item.Query ?? string.Empty,
+                item.EnquiryDate?.ToString("dd-MMM-yyyy") ?? string.Empty
+            });
+
+            return BuildXlsx("SalesEnquiry", headers, rows);
+        }
+
+        private static byte[] BuildXlsx(string sheetName, string[] headers, IEnumerable<string[]> rows)
+        {
+            using var stream = new MemoryStream();
+            using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, true))
+            {
+                WriteZipEntry(zip, "[Content_Types].xml",
+                    """
+                    <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+                    <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+                      <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+                      <Default Extension="xml" ContentType="application/xml"/>
+                      <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+                      <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+                      <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+                    </Types>
+                    """);
+
+                WriteZipEntry(zip, "_rels/.rels",
+                    """
+                    <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+                    <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+                      <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+                    </Relationships>
+                    """);
+
+                WriteZipEntry(zip, "xl/workbook.xml",
+                    $"""
+                    <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+                    <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+                      <sheets>
+                        <sheet name="{XmlEscape(sheetName)}" sheetId="1" r:id="rId1"/>
+                      </sheets>
+                    </workbook>
+                    """);
+
+                WriteZipEntry(zip, "xl/_rels/workbook.xml.rels",
+                    """
+                    <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+                    <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+                      <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+                      <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+                    </Relationships>
+                    """);
+
+                WriteZipEntry(zip, "xl/styles.xml",
+                    """
+                    <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+                    <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                      <fonts count="2">
+                        <font><sz val="11"/><name val="Calibri"/></font>
+                        <font><b/><sz val="11"/><name val="Calibri"/></font>
+                      </fonts>
+                      <fills count="2">
+                        <fill><patternFill patternType="none"/></fill>
+                        <fill><patternFill patternType="gray125"/></fill>
+                      </fills>
+                      <borders count="1">
+                        <border><left/><right/><top/><bottom/><diagonal/></border>
+                      </borders>
+                      <cellStyleXfs count="1">
+                        <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+                      </cellStyleXfs>
+                      <cellXfs count="2">
+                        <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+                        <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+                      </cellXfs>
+                    </styleSheet>
+                    """);
+
+                WriteZipEntry(zip, "xl/worksheets/sheet1.xml", BuildSheetXml(headers, rows));
             }
 
-            sb.Append("</table></body></html>");
+            return stream.ToArray();
+        }
+
+        private static string BuildSheetXml(string[] headers, IEnumerable<string[]> rows)
+        {
+            var sb = new StringBuilder();
+            sb.Append("""
+                <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+                <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <sheetData>
+                """);
+
+            sb.Append(BuildRowXml(1, headers, isHeader: true));
+
+            var rowIndex = 2;
+            foreach (var row in rows)
+            {
+                sb.Append(BuildRowXml(rowIndex, row, isHeader: false));
+                rowIndex++;
+            }
+
+            sb.Append("""
+                  </sheetData>
+                </worksheet>
+                """);
+
             return sb.ToString();
         }
 
-        private static string BuildSalesExcel(List<SalesEnquiryListItem> list, DateTime? fromDate, DateTime? toDate)
+        private static string BuildRowXml(int rowIndex, string[] values, bool isHeader)
         {
             var sb = new StringBuilder();
-            AppendExcelHeader(sb, "Sales Enquiries", fromDate, toDate, list.Count);
-            sb.Append("<table border='1'>");
-            sb.Append("<tr>");
-            sb.Append("<th>Id</th><th>Full Name</th><th>Organisation</th><th>Email</th><th>Phone</th>");
-            sb.Append("<th>Area of Interest</th><th>Query</th><th>Enquiry Date</th><th>Status</th><th>IP Address</th>");
-            sb.Append("</tr>");
+            sb.Append("<row r=\"").Append(rowIndex).Append("\">");
 
-            foreach (var item in list)
+            for (var i = 0; i < values.Length; i++)
             {
-                sb.Append("<tr>");
-                sb.Append(Td(item.Id.ToString()));
-                sb.Append(Td(item.FullName));
-                sb.Append(Td(item.Organisation));
-                sb.Append(Td(item.Email));
-                sb.Append(Td(item.Phone));
-                sb.Append(Td(item.InterestName));
-                sb.Append(Td(item.Query));
-                sb.Append(Td(FormatDate(item.EnquiryDate)));
-                sb.Append(Td(item.EnquiryStatus));
-                sb.Append(Td(item.IPAddress));
-                sb.Append("</tr>");
+                var cellRef = GetColumnName(i + 1) + rowIndex;
+                sb.Append("<c r=\"").Append(cellRef).Append("\" t=\"inlineStr\"");
+                if (isHeader)
+                {
+                    sb.Append(" s=\"1\"");
+                }
+
+                sb.Append("><is><t xml:space=\"preserve\">")
+                    .Append(XmlEscape(values[i]))
+                    .Append("</t></is></c>");
             }
 
-            sb.Append("</table></body></html>");
+            sb.Append("</row>");
             return sb.ToString();
         }
 
-        private static void AppendExcelHeader(StringBuilder sb, string title, DateTime? fromDate, DateTime? toDate, int count)
+        private static string GetColumnName(int columnNumber)
         {
-            sb.Append("<html><head><meta charset='utf-8' /></head><body>");
-            sb.Append("<h3>").Append(WebUtility.HtmlEncode(title)).Append("</h3>");
-            sb.Append("<p>Date range: ")
-                .Append(WebUtility.HtmlEncode(fromDate?.ToString("dd-MMM-yyyy") ?? "All"))
-                .Append(" to ")
-                .Append(WebUtility.HtmlEncode(toDate?.ToString("dd-MMM-yyyy") ?? "All"))
-                .Append("</p>");
-            sb.Append("<p>Total records: ").Append(count).Append("</p>");
+            var name = string.Empty;
+            while (columnNumber > 0)
+            {
+                var remainder = (columnNumber - 1) % 26;
+                name = (char)('A' + remainder) + name;
+                columnNumber = (columnNumber - 1) / 26;
+            }
+
+            return name;
         }
 
-        private static string Td(string? value)
+        private static string XmlEscape(string? value)
         {
-            return "<td>" + WebUtility.HtmlEncode(value ?? string.Empty) + "</td>";
+            if (string.IsNullOrEmpty(value))
+            {
+                return string.Empty;
+            }
+
+            var cleaned = new string(value.Where(ch => !char.IsControl(ch) || ch is '\t' or '\n' or '\r').ToArray());
+            return System.Security.SecurityElement.Escape(cleaned) ?? string.Empty;
         }
 
-        private static string FormatDate(DateTime? value)
+        private static void WriteZipEntry(ZipArchive zip, string entryName, string content)
         {
-            return value?.ToString("dd-MMM-yyyy HH:mm") ?? string.Empty;
+            var entry = zip.CreateEntry(entryName, CompressionLevel.Fastest);
+            using var writer = new StreamWriter(entry.Open(), new UTF8Encoding(false));
+            writer.Write(content);
         }
     }
 
@@ -388,47 +326,7 @@ ORDER BY EnquiryDate DESC, Id DESC";
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
         public string? ErrorMessage { get; set; }
-        public List<ContactUsEnquiryListItem> ContactUsList { get; set; } = new();
-        public List<SalesEnquiryListItem> SalesList { get; set; } = new();
-    }
-
-    public class ContactUsEnquiryListItem
-    {
-        public int Id { get; set; }
-        public string? FullName { get; set; }
-        public string? Designation { get; set; }
-        public string? Organisation { get; set; }
-        public string? Email { get; set; }
-        public string? Phone { get; set; }
-        public int CityId { get; set; }
-        public string? CityName { get; set; }
-        public int InterestId { get; set; }
-        public string? InterestName { get; set; }
-        public string? Query { get; set; }
-        public bool Consent { get; set; }
-        public DateTime? EnquiryDate { get; set; }
-        public string? EnquiryStatus { get; set; }
-        public string? IPAddress { get; set; }
-    }
-
-    public class SalesEnquiryListItem
-    {
-        public int Id { get; set; }
-        public string? FullName { get; set; }
-        public string? Organisation { get; set; }
-        public string? Email { get; set; }
-        public string? Phone { get; set; }
-        public int InterestId { get; set; }
-        public string? InterestName { get; set; }
-        public string? Query { get; set; }
-        public DateTime? EnquiryDate { get; set; }
-        public string? EnquiryStatus { get; set; }
-        public string? IPAddress { get; set; }
-    }
-
-    internal class EnquiryLookups
-    {
-        public Dictionary<int, string> Cities { get; } = new();
-        public Dictionary<int, string> Interests { get; } = new();
+        public List<ContactUsEnquiryMaster> ContactUsList { get; set; } = new();
+        public List<SalesEnquiryMaster> SalesList { get; set; } = new();
     }
 }
