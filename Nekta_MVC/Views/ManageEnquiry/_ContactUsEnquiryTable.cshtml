@@ -1,0 +1,44 @@
+@model List<Core_project_BusinessLogic.Entity.Manage.ContactUsEnquiryMaster>
+
+@await Html.PartialAsync("_EnquiryTableStyles")
+
+<div class="enquiry-table-wrap">
+    <table class="enquiry-table">
+        <thead>
+            <tr>
+                <th style="width:13%">Full Name</th>
+                <th style="width:11%">Designation</th>
+                <th style="width:13%">Organisation</th>
+                <th style="width:16%">Email</th>
+                <th style="width:11%">Phone</th>
+                <th style="width:13%">Interest</th>
+                <th style="width:10%">City</th>
+                <th style="width:13%">Date</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model == null || Model.Count == 0)
+        {
+            <tr>
+                <td colspan="8" class="text-center text-muted">No Contact Us enquiries found for the selected date range.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.FullName</td>
+                    <td>@item.Designation</td>
+                    <td>@item.Organisation</td>
+                    <td>@item.Email</td>
+                    <td>@item.Phone</td>
+                    <td>@item.InterestName</td>
+                    <td>@item.CityName</td>
+                    <td class="enquiry-date-cell">@(item.EnquiryDate?.ToString("dd-MMM-yyyy"))</td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>

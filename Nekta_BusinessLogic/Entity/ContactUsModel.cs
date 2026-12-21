@@ -47,6 +47,7 @@ namespace Nekta_BusinessLogic.Entity
         public string Query { get; set; }
         public bool Consent { get; set; }
         public string IPAddress { get; set; }
+        public string FullName_Mail { get; set; }
     }
 
     public class SalesEnquiry
@@ -61,6 +62,8 @@ namespace Nekta_BusinessLogic.Entity
         public string Interest { get; set; }
         public string Query { get; set; }
         public string IPAddress { get; set; }
+
+        public string FullName_Mail { get; set; }
     }
 
     public class CityMaster
