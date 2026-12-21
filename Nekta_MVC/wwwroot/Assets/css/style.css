@@ -26,6 +26,10 @@
     --motion-slow: 720ms;
 }
 
+.bg-cream {
+    background-color: var(--color-cream);
+}
+
 *,
 *::before,
 *::after {
