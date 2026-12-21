@@ -5,7 +5,7 @@
 .bg-darkcream-thumbslider  .bc-life-frame { background: #D5CABF;}
 .bg-darkcream-thumbslider .bc-life-thumb { background: #D5CABF;}
 
-.bg-darkcream-thumbslider .merge-imgs {position: absolute; top:-6vw; left: 0vw;width: 15vw; height: auto; display: flex;align-items: center;  justify-content: center;}
+.bg-darkcream-thumbslider .merge-imgs {position: absolute; top:-6vw; left: 0vw;width: 30vw; height: auto; display: flex;align-items: center;  justify-content: center;}
 .bg-darkcream-thumbslider  .merge-imgs img {position: absolute;}
 /* .bg-darkcream-thumbslider .merge-imgs img:nth-child(1) {left: -7vw;top: 7vw;z-index: 10;}
 .bg-darkcream-thumbslider .merge-imgs img:nth-child(2) { left: -3vw; top: -3vw;z-index: -10;} */

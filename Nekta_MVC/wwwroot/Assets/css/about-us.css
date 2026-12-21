@@ -62,7 +62,7 @@
 /* Mobile */
 
 @media(max-width:767px){
-.footprint-section{ text-align:center; overflow: visible !important;}
+.footprint-section{ text-align:center; overflow: hidden !important;}
 .copy-tight{ font-size:16px; line-height:1.7;}
 .footprint-decor{ position:absolute; inset:auto; display:block;top: -25vw;  left: -12vw;}
 .footprint-map{margin-top:1rem;}

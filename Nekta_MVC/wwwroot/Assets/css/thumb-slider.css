@@ -51,7 +51,7 @@
 
 @media (max-width: 768px) {
  .thumb-grid-wrapper {position: relative; left: 0; margin-top: 0;}
-  .merge-imgs {top: 15vw;left: -6vw;max-width: 150px;}
+  .merge-imgs {top: 16vw !important;left: -6vw;max-width: 30vw;}
   .thumb-slider-thumbs {margin-top: -15vw;}
 
   /* small laptop + 150% */

@@ -54,14 +54,14 @@
     /* left: -1vw; */
     top: -9vw;
 }
-.merge-imgs {left: 8vw !important;}
+/* .merge-imgs {left: 8vw !important;} */
 
 }
 
 
 
 /* ---------- Drakcream bg thumbslider ---------- */
-.merge-imgs {position: absolute; top:0; left: 0;width: 20vw !important; height: auto; display: flex;align-items: center;  justify-content: center;}
+/* .merge-imgs {position: absolute; top:0; left: 0;width: 30vw !important; height: auto; display: flex;align-items: center;  justify-content: center;} */
 .merge-imgs img {position: absolute;}
 body .merge-imgs img:nth-child(1) {left: -10vw;top: -1vw;z-index: 10;}
 .merge-imgs img:nth-child(2) { left: -3vw; top: -3vw;z-index: -10;}

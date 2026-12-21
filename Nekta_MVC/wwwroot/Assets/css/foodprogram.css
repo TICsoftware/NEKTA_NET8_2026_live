@@ -261,7 +261,7 @@ border-radius: 50% 50% 20px 20px;
   @media (max-width: 900px){
     .av-grid{ grid-template-columns:1fr; gap:40px; }
     .av-content{ text-align:center; margin:0 auto; }
-    .av-leaf-icon{ margin-inline:auto; }
+    .av-leaf-icon{ margin-inline:auto;max-width: 15vw; }
       .av-decor-corner{
     width:120px;
     right:-20px;
