@@ -77,6 +77,12 @@
     margin-bottom: 1.25rem;
     color: #454545;
 }
+
+.blog-detail-content p:has(> strong) {
+    margin-top: 30px;
+    margin-bottom: 5px !important;
+}
+
 .blog-detail-content {
     max-width: 1000px;
     margin-inline: auto;

@@ -65,12 +65,12 @@ namespace Nekta_BusinessLogic.BAL
 
             //set for homepage meta image
             var banner = model.Banners?.FirstOrDefault();
-            if (model.Home_Content != null)
+            if (model.Home_Content != null && string.IsNullOrWhiteSpace(model.Home_Content.cont_meta_image))
             {
                 model.Home_Content.cont_meta_image = !string.IsNullOrWhiteSpace(banner?.ThumbnailImage) ? banner.ThumbnailImage : banner?.banner_image_webp ?? string.Empty;
             }
 
-           
+
             return model;
         }
 
