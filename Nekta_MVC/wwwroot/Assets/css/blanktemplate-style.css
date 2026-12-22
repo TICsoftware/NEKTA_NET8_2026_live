@@ -76,7 +76,7 @@
   }
 }
 
-.banner-inner-section .breadcrumb_container ol li, .banner-inner-section .breadcrumb_container ol li a{color: var(--color-text);}
+.banner-inner-section .breadcrumb_container ol li, .banner-inner-section .breadcrumb_container ol li a{color: var(--color-text); font-size: 14px;}
 
 
 @media (max-width: 1023px) {
