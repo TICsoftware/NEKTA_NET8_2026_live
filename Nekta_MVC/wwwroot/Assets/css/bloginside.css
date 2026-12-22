@@ -78,9 +78,9 @@
     color: #454545;
 }
 
-.blog-detail-content p + strong {
-    display: block;
+.blog-detail-content p:has(> strong) {
     margin-top: 30px;
+    margin-bottom: 10px !important;
 }
 
 .blog-detail-content {
