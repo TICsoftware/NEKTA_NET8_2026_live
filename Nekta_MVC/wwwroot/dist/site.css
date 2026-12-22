@@ -1122,9 +1122,6 @@
   .w-25 {
     width: calc(var(--spacing) * 25);
   }
-  .w-30 {
-    width: calc(var(--spacing) * 30);
-  }
   .w-40 {
     width: calc(var(--spacing) * 40);
   }
@@ -1952,6 +1949,9 @@
   }
   .text-gray-900 {
     color: var(--color-gray-900);
+  }
+  .text-green {
+    color: var(--color-green);
   }
   .text-primary {
     color: var(--color-primary);

@@ -13,7 +13,7 @@
 .counter {font-size:var(--text-h2); color: var(--color-green);font-weight:500; font-family:var(--font-body);}
 .counter-item p {font-size:var(--text-h4); color: var(--color-text-heading); font-family:var(--font-heading); font-weight:500;}
 
-
+.story-gallery{padding-top:0vw !important;}
 
 /* Tablet */
 
