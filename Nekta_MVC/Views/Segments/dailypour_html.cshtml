@@ -14,6 +14,7 @@
 
 
 
+    <link rel="stylesheet" href="~/Assets/css/blogs-cards-slider.css">
     <link rel="stylesheet" href="~/Assets/css/dailypour.css" />
     
 }
@@ -221,7 +222,9 @@
  
   <div class="menu-slider-wrap">
  
-    <button type="button" class="menu-nav menu-nav-prev" id="menuPrev" aria-label="Previous menu category">&#8592;</button>
+    <button type="button" class="menu-nav menu-nav-prev blogs-prev" id="menuPrev" aria-label="Previous menu category">
+      <img src="/Assets/images/arrows/swiperLeft.png" alt="">
+    </button>
  
     <div class="menu-slider-viewport">
       <div class="menu-track" id="menuTrack">
@@ -302,7 +305,9 @@
       </div>
     </div>
  
-    <button type="button" class="menu-nav menu-nav-next" id="menuNext" aria-label="Next menu category">&#8594;</button>
+    <button type="button" class="menu-nav menu-nav-next blogs-next" id="menuNext" aria-label="Next menu category">
+      <img src="/Assets/images/arrows/swiperRight.png" alt="">
+    </button>
  
   </div>
  
@@ -371,9 +376,13 @@
   </div>
  
   <div class="experience-controls">
-    <button type="button" class="experience-arrow" id="experiencePrev" aria-label="Previous">&#8592;</button>
+    <button type="button" class="experience-arrow blogs-prev" id="experiencePrev" aria-label="Previous">
+      <img src="/Assets/images/arrows/swiperLeft.png" alt="">
+    </button>
     <div class="experience-dots" id="experienceDots"></div>
-    <button type="button" class="experience-arrow" id="experienceNext" aria-label="Next">&#8594;</button>
+    <button type="button" class="experience-arrow blogs-next" id="experienceNext" aria-label="Next">
+      <img src="/Assets/images/arrows/swiperRight.png" alt="">
+    </button>
   </div>
  
 </section>
