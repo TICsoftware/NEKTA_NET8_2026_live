@@ -566,6 +566,7 @@ border-radius: 50% 50% 20px 20px;
   }
  
   .acc-arrow:hover{ background:#fff; }
+  .acc-arrow[aria-disabled="true"]{ opacity:.4; cursor:default; }
   .acc-arrow-prev{ left:10px; }
   .acc-arrow-next{ right:10px; }
   .acc-arrow svg{ width:14px; height:14px; }
