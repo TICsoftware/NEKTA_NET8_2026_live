@@ -107,12 +107,14 @@
     <div class="container relative z-10">
         <!-- Intro -->
 
-
+  @Html.Raw( !string.IsNullOrWhiteSpace(Model.Content.ContIntro))
+  {
         <div class="text-center mb-10 md:mb-14 into-section-wrapper into-section-center-wrapper">
          
             @Html.Raw(Model.Content.ContIntro)
            
         </div>
+        }
 
         <div class="grid lg:grid-cols-2 gap-6 md:gap-8 items-start">
             @foreach (var item in Model.Company_Details_List.Where(x => x.IsBlock == 0))
