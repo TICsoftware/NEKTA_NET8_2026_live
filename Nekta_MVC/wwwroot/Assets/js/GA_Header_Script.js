@@ -10,18 +10,18 @@
 
 
 
-/////GA TAG////////////
-// window.dataLayer = window.dataLayer || [];
+///GA TAG////////////
+window.dataLayer = window.dataLayer || [];
 
-// function gtag() {
-//     window.dataLayer.push(arguments);
-// }
+function gtag() {
+    window.dataLayer.push(arguments);
+}
 
-// gtag('js', new Date());
-// gtag('config', 'G-7FYH7HB26H');
+gtag('js', new Date());
+gtag('config', 'G-7FYH7HB26H');
 
-// var script = document.createElement('script');
-// script.async = true;
-// script.src = 'https://www.googletagmanager.com/gtag/js?id=G-7FYH7HB26H';
+var script = document.createElement('script');
+script.async = true;
+script.src = 'https://www.googletagmanager.com/gtag/js?id=G-7FYH7HB26H';
 
-// document.head.appendChild(script);
+document.head.appendChild(script);
