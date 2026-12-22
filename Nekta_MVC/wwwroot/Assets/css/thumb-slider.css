@@ -18,10 +18,8 @@
 
 .thumb-slider-main { position: relative; overflow: hidden; border-radius: 24px; }
 .thumb-slider-main-arrows {position: absolute; right: 24px; bottom: 24px; display: flex; gap: 12px; z-index: 5;}
-.thumb-slider-main-arrow {width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--color-cream); color: #2b2b2b; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25); transition: transform var(--motion-fast) var(--ease-premium), box-shadow var(--motion-fast) var(--ease-premium);}
-.thumb-slider-main-arrow:hover { transform: scale(1.1); box-shadow: 0 14px 26px rgba(0, 0, 0, 0.3); }
-.thumb-slider-main-arrow:active { transform: scale(0.96); }
-.green-wrapper .thumb-slider-main-arrows .thumb-slider-main-arrow svg path{color: #2b2b2b !important;}
+/* button look comes from .blogs-prev / .blogs-next (blogs-cards-slider.css); this only undoes ".bc-life-frame img" for the arrow icon */
+.thumb-slider-main-arrow img {width: auto; height: auto; border-radius: 0;}
 
 #lifeMainImage {transition: opacity 0.55s cubic-bezier(.22, .61, .36, 1), transform 0.55s cubic-bezier(.22, .61, .36, 1); will-change: opacity, transform;}
 #lifeMainImage.thumb-no-transition { transition: none !important; }
@@ -84,7 +82,6 @@
 }
 
 .thumb-slider-main-arrows{bottom: 40px;}
-.thumb-slider-main-arrow { width: 40px;height: 40px;}
 .thumb-track {gap: 8px;}
 }
 
