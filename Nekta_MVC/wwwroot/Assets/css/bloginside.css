@@ -4,6 +4,18 @@
     margin-top: 80px;
 }
 
+/* Breadcrumb: dark text on the cream page (same as .banner-inner-section in blanktemplate-style.css) */
+.blog-detail-section .breadcrumb_container ol {
+    justify-content: center;
+    flex-wrap: wrap; /* long article titles move to a new line on mobile */
+    row-gap: 0;
+}
+.blog-detail-section .breadcrumb_container ol li,
+.blog-detail-section .breadcrumb_container ol li a {
+    color: var(--color-text);
+    font-size: 14px;
+}
+
 .blog-detail-title {
     font-family: var(--font-heading);
     font-size: var(--text-h2);
