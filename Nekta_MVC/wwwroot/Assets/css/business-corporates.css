@@ -496,29 +496,9 @@ img.bc-deco.bc-edge-deco.bc-edge-deco--left.hidden.xl\:block.-left-22.top-30 { l
     .bc-edge-controls {
         display: flex;
         justify-content: center;
-        gap: 14px;
+        gap: 12px;
         margin-top: 24px;
                 padding: 0 20px 40px;
-    }
-
-    .bc-edge-nav {
-        width: 40px;
-        height: 40px;
-        display: grid;
-        place-items: center;
-        border: 0;
-        border-radius: 50%;
-        background: #f5f2e6;
-        color: #2b2b2b;
-        font-size: 16px;
-        line-height: 1;
-        cursor: pointer;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-        transition: transform 0.2s ease;
-    }
-
-    .bc-edge-nav:active {
-        transform: scale(0.92);
     }
 }
 
