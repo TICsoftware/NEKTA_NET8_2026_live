@@ -180,21 +180,26 @@ document.querySelectorAll('[data-acc-target]').forEach((trigger) => {
     }
 
     goTo(newIndex) {
-      this.pageIndex = (newIndex + this.pageCount) % this.pageCount;
+      // no loop: stay on the first/last page
+      this.pageIndex = Math.max(0, Math.min(newIndex, this.pageCount - 1));
       this.update();
     }
 
     update() {
+      // stop at the last full view so an odd slide count never leaves a blank space
+      const firstVisible = Math.min(this.pageIndex * this.perView, this.slides.length - this.perView);
       if (this.sliderEl) {
-        this.sliderEl.style.setProperty('--slider-offset', `-${this.pageIndex * 100}%`);
+        this.sliderEl.style.setProperty('--slider-offset', `-${firstVisible * (100 / this.perView)}%`);
       }
       if (this.dotsWrap) {
         Array.from(this.dotsWrap.children).forEach((dot, i) => {
           dot.classList.toggle('is-active', i === this.pageIndex);
         });
       }
+      // mark the arrow as unavailable at either end
+      if (this.prevBtn) this.prevBtn.setAttribute('aria-disabled', String(this.pageIndex === 0));
+      if (this.nextBtn) this.nextBtn.setAttribute('aria-disabled', String(this.pageIndex === this.pageCount - 1));
       // pause videos on slides that have scrolled out of the current page
-      const firstVisible = this.pageIndex * this.perView;
       const lastVisible = firstVisible + this.perView - 1;
       this.slides.forEach((slide, i) => {
         const video = slide.querySelector('video');

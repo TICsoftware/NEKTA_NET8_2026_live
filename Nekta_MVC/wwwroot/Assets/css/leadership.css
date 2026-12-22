@@ -159,7 +159,7 @@
         #f6ecdd 100%
     );
     overflow: hidden;
-   padding-top: 8vw;
+   padding-top: 6vw;
 }
 .ld-quote-bg{
     position:absolute;
@@ -274,6 +274,12 @@ background-color: #F1EDDE;
     .ld-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 30px 40px;
+    }
+}
+
+@media (max-width: 1279px) {
+    .ld-grid {
+        gap: 30px 25px;
     }
 }
 

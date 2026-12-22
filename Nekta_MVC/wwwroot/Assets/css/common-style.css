@@ -18,7 +18,7 @@ body{ overflow-x:hidden;}
 /**=====================================
 TITLE ANIMATION
 =====================================**/
- .section-title-outer {margin-bottom: 30px;}
+ .section-title-outer {margin-bottom: 20px;}
 .title-section{ 
   color: var(--color-text-heading);
   margin-bottom: 15px;
@@ -34,7 +34,7 @@ TITLE ANIMATION
 } 
 .title-section .text-letters-slide{ color: var(--color-secondary) !important;  font-family: var(--font-heading) !important;  font-style: italic;  font-weight: 600;  letter-spacing: -0.02em;}
 .section-title--dark.text-letters-slide{ color: var(--color-text-dark) !important;  font-family: var(--font-heading) !important;  font-style: italic;  font-weight: 600;  letter-spacing: -0.02em;}
-.word {overflow: hidden;padding-bottom: 0.1em;margin-bottom: -0.1em;transform-origin: bottom;}
+.word {overflow: hidden;padding-bottom: 0.1em;margin-bottom: -0.1em;transform-origin: bottom;padding-right: 0.1em;margin-right: -0.1em;}
 .section-title--light {color: var(--color-cream);}
 .section-title--dark {color: var(--color-text-dark);}
 .section-title-outer p {font-size: var(--text-intro);}

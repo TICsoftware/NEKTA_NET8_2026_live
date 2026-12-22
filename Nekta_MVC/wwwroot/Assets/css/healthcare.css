@@ -64,8 +64,8 @@ right: -9vw;
 
 @media (max-width: 992px) {
     .story-intro {padding-left: 20px;padding-right: 20px;}
-    .story-gallery-left {max-width: 250px;}
-    .story-gallery-right .story-turmuric {left: 13vw !important;bottom: 20vw !important;}
+    .story-gallery-left { max-width: 51vw; bottom: 0vw !important;}
+    .story-gallery-right .story-turmuric { left: 9vw !important;bottom: 27vw !important; max-width: 29vw;}
     .story-gallery-right .story-leaf {bottom: -18vw !important;}
 }
  

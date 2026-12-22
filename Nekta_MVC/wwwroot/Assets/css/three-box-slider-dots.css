@@ -1,0 +1,22 @@
+/* Playgrounds slider pagination: same dots as The Daily Pour (.experience-dot in dailypour.css) */
+#playgrounds-section .swiper-pagination-custom {
+    gap: 8px;
+    max-width: none;
+    padding: 0;
+    overflow: visible;
+}
+
+#playgrounds-section .swiper-pagination-custom .swiper-pagination-bullet {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #c8a98a !important; /* common-style.css forces green with !important */
+    opacity: 1;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+#playgrounds-section .swiper-pagination-custom .swiper-pagination-bullet-active {
+    background: #c8663f !important;
+    outline: none;
+    transform: scale(1.4);
+}

@@ -61,7 +61,7 @@
   /* --------- Heading + divider --------- */
   .dp-heading-wrap {
     text-align: center;
-    margin-bottom: 85px;
+    margin-bottom: 2vw;
   }
 
   .dp-heading {
@@ -529,35 +529,19 @@
  
   .menu-card-text {
    text-align: center;
-    margin: 22px 3px 0;
+    margin: 22px 12px 0;
   }
  
-  /* --------- Nav arrows --------- */
+  /* --------- Nav arrows: position only, button look comes from .blogs-prev / .blogs-next (blogs-cards-slider.css) --------- */
   .menu-nav {
     position: absolute;
     top: 300px; /* vertically centered against the 340px media height */
     transform: translateY(-50%);
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    border: none;
-    background: #f4efe0;
-    color: #7a2430;
-    font-size: 1.1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
-    transition: opacity 0.2s ease, transform 0.2s ease;
     z-index: 5;
   }
  
-  .menu-nav:hover {
-    transform: translateY(-50%) scale(1.06);
-  }
- 
-  .menu-nav:disabled {
+  .menu-nav:disabled,
+  .experience-arrow:disabled {
     opacity: 0.35;
     cursor: default;
     pointer-events: none;
@@ -584,7 +568,7 @@
    
     .menu-card { width: 100%; }
     .menu-card-media { height: auto; }
-    .menu-nav { width: 38px; height: 38px; top: 140px; }
+    .menu-nav { top: 140px; }
     .menu-slider-wrap{max-width: 100%;padding-left: 15px; padding-right: 15px;}
   }
 
@@ -749,31 +733,6 @@
     justify-content: center;
     gap: 18px;
     margin-top: 8px;
-  }
- 
-  .experience-arrow {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: none;
-    background: #c8663f;
-    color: #fff;
-    font-size: 1.05rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: transform 0.2s ease, opacity 0.2s ease;
-  }
- 
-  .experience-arrow:hover {
-    transform: scale(1.06);
-  }
- 
-  .experience-arrow:disabled {
-    opacity: 0.4;
-    cursor: default;
-    pointer-events: none;
   }
  
   .experience-dots {
@@ -1047,7 +1006,7 @@
     position: relative;
     z-index: 2;
   
-    margin: 0 auto 50px;
+    margin: 0 auto 0px;
     text-align: center;
   }
  
@@ -1096,7 +1055,7 @@
     margin: 0 auto 56px;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    grid-template-rows: repeat(2, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr)); /* equal rows, whatever the image size */
     grid-template-areas:
       "a b c d e"
       "f g c h i";
@@ -1179,29 +1138,26 @@ font-size: 3.75rem;
 }
 }
  
-  @media (max-width: 760px) {
+  /* Mobile: two equal columns with the center image full width; height follows the images so none are cut off */
+  @media (max-width: 640px) {
     .backbone-collage {
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      grid-template-areas:
-        "a b c"
-        "f g c"
-        "d h i";
-      height: clamp(340px, 90vw, 480px);
-    }
-  }
- 
-  @media (max-width: 460px) {
-    .backbone-collage {
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(5, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: none;
       grid-template-areas:
         "a b"
         "c c"
         "f g"
         "d h"
         "e i";
-      height: clamp(520px, 160vw, 720px);
+      height: auto;
+    }
+    .backbone-collage img {
+      height: auto;
+      aspect-ratio: 228 / 157; /* same ratio as the leaf mask SVGs, so edges line up with the center image */
+    }
+    .backbone-collage .backbone-cell-c {
+      height: auto !important; /* overrides the desktop 80% !important height */
+      aspect-ratio: 2 / 1;
     }
   }
  
@@ -1450,6 +1406,8 @@ font-size: 3.75rem;
     margin: 0 auto;
     max-width: 800px;
    padding: 5px 0px 50px 0px;
+
+   display:none;
   }
  
   .dp-cta-btn {

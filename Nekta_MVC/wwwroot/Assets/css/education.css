@@ -291,6 +291,7 @@ width: 350px;
     .nourish-btn{padding:12px 24px;font-size:0.85rem;}
     .nourish-leaf{ width:40px;}
     .cd-photo-2{ width: 25vw; height: 30vw; margin-left: 28vw; margin-top: 15vw; rotate: -8deg !important; }
+      .merge-imgs {top: 20vw !important;left: -6vw;max-width: 30vw;}
   }
 
  @media (min-width: 1280px) and (max-width: 1440px){
