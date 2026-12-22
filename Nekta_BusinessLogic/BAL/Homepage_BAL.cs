@@ -37,6 +37,7 @@ namespace Nekta_BusinessLogic.BAL
                 model.Home_Content = MapContent(ds.Tables[0].Rows[0]);
             }
 
+
             // Components
             if (ds.Tables.Count > 1 && ds.Tables[1].Rows.Count > 0)
             {
@@ -58,13 +59,18 @@ namespace Nekta_BusinessLogic.BAL
                 {
                     model.Blogs_List = Config_Application_Website.MapArticleList(ds.Tables[2]); ;
                 }
-               
+
 
             }
 
-            // Our team
+            //set for homepage meta image
+            var banner = model.Banners?.FirstOrDefault();
+            if (model.Home_Content != null)
+            {
+                model.Home_Content.cont_meta_image = !string.IsNullOrWhiteSpace(banner?.ThumbnailImage) ? banner.ThumbnailImage : banner?.banner_image_webp ?? string.Empty;
+            }
 
-
+           
             return model;
         }
 
