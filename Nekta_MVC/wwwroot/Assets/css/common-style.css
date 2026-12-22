@@ -18,7 +18,7 @@ body{ overflow-x:hidden;}
 /**=====================================
 TITLE ANIMATION
 =====================================**/
- .section-title-outer {margin-bottom: 30px;}
+ .section-title-outer {margin-bottom: 20px;}
 .title-section{ 
   color: var(--color-text-heading);
   margin-bottom: 15px;
