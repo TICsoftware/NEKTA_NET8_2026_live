@@ -51,6 +51,16 @@
         <div class="container blog-detail-container">
 
             <div class="section-title-outer text-center max-w-5xl mx-auto">
+                @if (!string.IsNullOrWhiteSpace(Model.Content.BreadcrumPath))
+                {
+                    @* The CMS breadcrumb links the parent level to this article itself; point it to the listing page (/blogs or /case-studies) *@
+                    var currentPath = Context.Request.Path.Value?.TrimEnd('/') ?? "";
+                    var listingPath = "/" + currentPath.TrimStart('/').Split('/')[0];
+                    <nav aria-label="breadcrumb" class="breadcrumb_container mb-4">
+                        @Html.Raw(Model.Content.BreadcrumPath.Replace($"href=\"{currentPath}\"", $"href=\"{listingPath}\"", StringComparison.OrdinalIgnoreCase))
+                    </nav>
+                }
+
                 <h1 class="title-section text text-h2" data-leaf-target letters-slide-down text-split>
                     @Model.Content.ContTitle<span class="text-letters-slide"></span>
                 </h1>
