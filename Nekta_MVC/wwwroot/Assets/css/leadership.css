@@ -277,6 +277,12 @@ background-color: #F1EDDE;
     }
 }
 
+@media (max-width: 1279px) {
+    .ld-grid {
+        gap: 30px 25px;
+    }
+}
+
 .ld-card {
     background: #F6F4E6;
     border-radius: 17.5px;

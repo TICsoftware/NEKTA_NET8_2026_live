@@ -61,7 +61,7 @@
   /* --------- Heading + divider --------- */
   .dp-heading-wrap {
     text-align: center;
-    margin-bottom: 85px;
+    margin-bottom: 2vw;
   }
 
   .dp-heading {
@@ -1047,7 +1047,7 @@
     position: relative;
     z-index: 2;
   
-    margin: 0 auto 50px;
+    margin: 0 auto 0px;
     text-align: center;
   }
  
@@ -1450,6 +1450,8 @@ font-size: 3.75rem;
     margin: 0 auto;
     max-width: 800px;
    padding: 5px 0px 50px 0px;
+
+   display:none;
   }
  
   .dp-cta-btn {
