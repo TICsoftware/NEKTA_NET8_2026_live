@@ -4,7 +4,7 @@
 
 @foreach (var item in Model.Where(x => x.IsBlock == 0))
 {
-    <section class="story-gallery">
+    <section class="story-gallery pt-0!">
         <div class="container">
             @if (!string.IsNullOrWhiteSpace(item.DisplayTitle) || !string.IsNullOrWhiteSpace(item.Title))
             {
