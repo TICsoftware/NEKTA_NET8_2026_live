@@ -170,7 +170,8 @@ transition: opacity var(--motion-fast) var(--ease-premium), font-weight var(--mo
 }
 
 
-.story-gallery{padding-top:6vw !important;}
+.story-gallery{padding:4vw 0 !important;}
+.box-itm.counter-item {padding-bottom: 0 !important;}
 
 @media (min-width: 768px) {
     .bc-arch-grid { grid-template-columns: repeat(3, minmax(0, 1fr));}
